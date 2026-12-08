@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/600.css";
+@import "@fontsource/noto-sans-devanagari/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/600.css";
+
+@theme {
+  --color-navy: #0d366b;
+  --color-navy-dark: #092a54;
+  --color-accent: #eb6834;
+  --color-tier-red: #d03b3b;
+  --color-tier-orange: #ec835a;
+  --color-tier-yellow: #fab219;
+  --color-tier-grey: #6b7280;
+  --color-tier-green: #0ca30c;
+  --font-sans: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+}
+
+html {
+  font-size: var(--base-font, 16px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-slate-100 text-slate-900 antialiased;
+  font-family: var(--font-sans);
+}
+
+.tap {
+  min-height: 44px;
+  min-width: 44px;
+}

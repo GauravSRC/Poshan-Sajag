@@ -1,0 +1,8 @@
+# Tests, lint, type checks and load testing.
+-r requirements-pipeline.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.6
+mypy==2.4.1
+types-PyYAML==6.0.12.20261206
+locust==2.48.0

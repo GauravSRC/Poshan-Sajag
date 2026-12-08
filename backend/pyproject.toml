@@ -1,0 +1,35 @@
+[project]
+name = "poshan-sajag"
+version = "0.1.0"
+description = "Poshan Sajag: child nutrition early-warning co-pilot for Anganwadi workers (prototype)"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".venv", "artifacts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501", "B008", "SIM108"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true
+files = ["poshan/core", "poshan/api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = ["slow: slower tests that touch pipeline artifacts"]
+
+[tool.coverage.run]
+source = ["poshan"]
+omit = ["poshan/pipeline/*", "poshan/synth/*", "poshan/linkage/train_splink.py", "poshan/risk/train.py"]
