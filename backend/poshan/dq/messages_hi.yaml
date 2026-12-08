@@ -1,0 +1,53 @@
+# Data-quality reason codes -> worker-facing messages. {placeholders} are filled by the guard.
+DQ_FUTURE_DATE:
+  severity: block
+  hi: "माप की तारीख आज के बाद की है। तारीख ठीक करें।"
+  en: "Measurement date is in the future. Fix the date."
+DQ_BEFORE_DOB:
+  severity: block
+  hi: "माप की तारीख जन्मतिथि से पहले की है। तारीख या जन्मतिथि जाँचें।"
+  en: "Measurement is dated before the date of birth. Check the dates."
+DQ_AGE_GT_72:
+  severity: block
+  hi: "बच्चे की उम्र 72 माह से अधिक है — आंगनवाड़ी वृद्धि निगरानी लागू नहीं।"
+  en: "Child is older than 72 months; Anganwadi growth monitoring does not apply."
+DQ_WHZ_IMPLAUSIBLE:
+  severity: block
+  hi: "वज़न और लंबाई का मेल असंभव लग रहा है (WHZ {whz})। कृपया दोबारा तौलें और नापें।"
+  en: "Weight and length do not fit together (WHZ {whz}). Please re-weigh and re-measure."
+DQ_HAZ_IMPLAUSIBLE:
+  severity: block
+  hi: "इस उम्र के लिए लंबाई असंभव लग रही है (HAZ {haz})। कृपया दोबारा नापें।"
+  en: "Length is implausible for this age (HAZ {haz}). Please re-measure."
+DQ_WAZ_IMPLAUSIBLE:
+  severity: block
+  hi: "इस उम्र के लिए वज़न असंभव लग रहा है (WAZ {waz})। कृपया दोबारा तौलें।"
+  en: "Weight is implausible for this age (WAZ {waz}). Please re-weigh."
+DQ_UNIT_SLIP:
+  severity: block
+  hi: "क्या वज़न {suggested} किलो है? {value} लिखा गया — शायद दशमलव छूट गया।"
+  en: "Did you mean {suggested} kg? {value} was entered; the decimal point may be missing."
+DQ_HEIGHT_UNIT_SLIP:
+  severity: block
+  hi: "क्या लंबाई {suggested} सेमी है? {value} लिखा गया।"
+  en: "Did you mean {suggested} cm? {value} was entered."
+DQ_WEIGHT_DROP:
+  severity: warn
+  hi: "{when} {prev} किलो था — {diff} किलो कम। कृपया दोबारा तौलें।"
+  en: "{when_en} it was {prev} kg; this is {diff} kg less. Please re-weigh."
+DQ_WEIGHT_JUMP:
+  severity: warn
+  hi: "{when} {prev} किलो था — {diff} किलो ज़्यादा। कृपया दोबारा तौलें।"
+  en: "{when_en} it was {prev} kg; this is {diff} kg more. Please re-weigh."
+DQ_LENGTH_DECREASE:
+  severity: warn
+  hi: "लंबाई पिछली बार ({prev} सेमी) से {diff} सेमी कम है। कृपया दोबारा नापें।"
+  en: "Length is {diff} cm less than last time ({prev} cm). Please re-measure."
+DQ_CONFIRM_SAM:
+  severity: info
+  hi: "यह माप गंभीर कुपोषण (SAM) दिखाता है — आज ही दोबारा जाँच कर पुष्टि करें।"
+  en: "This reading indicates SAM. Confirm with a re-check today."
+DQ_HEAPING:
+  severity: info
+  hi: "बहुत से वज़न .0 या .5 पर ख़त्म — तराज़ू पढ़ने का प्रशिक्षण चाहिए।"
+  en: "Too many weights end in .0 or .5; scale-reading coaching suggested."

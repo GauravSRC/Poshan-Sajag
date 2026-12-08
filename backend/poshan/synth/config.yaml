@@ -1,0 +1,117 @@
+# Synthetic block "Sajagpur" (fictional). Every person, place and record generated from this file is synthetic.
+seed: 2026
+demo_today: 2026-12-08        # overridable with DEMO_TODAY at pipeline time
+record_start: 2025-11-01      # first month of exported records
+sim_warmup_weeks: 26          # latent trajectories start this many weeks before record_start
+
+block:
+  id: BLK-SJP
+  name: Sajagpur
+  name_hi: सजगपुर
+  district: Varanasi
+  district_hi: वाराणसी
+  state: Uttar Pradesh
+  centre_lat: 25.30
+  centre_lon: 83.00
+  jitter_deg: 0.07
+
+sectors:
+  - id: SEC-3
+    name: Sector 3
+    name_hi: सेक्टर 3
+    awcs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  - id: SEC-4
+    name: Sector 4
+    name_hi: सेक्टर 4
+    awcs: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+
+villages:
+  - [Sajagpur Khurd, सजगपुर खुर्द]
+  - [Navpalli, नवपल्ली]
+  - [Haritgram, हरितग्राम]
+  - [Sukhpura Tola, सुखपुरा टोला]
+  - [Madhuban Tola, मधुबन टोला]
+  - [Chandanpur Kalan, चंदनपुर कलाँ]
+  - [Sajagpur Kalan, सजगपुर कलाँ]
+  - [Amgaon Purva, आमगाँव पुरवा]
+  - [Neemtola, नीमटोला]
+  - [Peepalgaon, पीपलगाँव]
+  - [Belwa Dih, बेलवा डीह]
+  - [Sarsauli Tola, सरसौली टोला]
+  - [Gangatola, गंगाटोला]
+  - [Dhanpur Purva, धानपुर पुरवा]
+  - [Kusumpur Dih, कुसुमपुर डीह]
+  - [Motipur Tola, मोतीपुर टोला]
+  - [Rewapur, रेवापुर]
+  - [Jalpura Kalan, जलपुरा कलाँ]
+  - [Shivpuri Tola, शिवपुरी टोला]
+  - [Bargaon Purva, बड़गाँव पुरवा]
+
+population:
+  children_active_per_awc: 60   # 0-72 months at demo_today
+  max_age_months: 72
+  share_female: 0.49
+  kids_per_household_weights: [0.55, 0.33, 0.12]   # 1, 2, 3 enrolled children
+  household_size: [3, 10]
+  food_insecure: 0.27
+  migration: 0.10
+  sibling_sam_history: 0.07
+  social_groups: {A: 0.45, B: 0.35, C: 0.20}
+  social_group_food_insecure_uplift: {A: 0.0, B: 0.05, C: 0.12}
+  lbw: 0.17
+
+growth:
+  haz_mean: -1.48           # tuned for ~30% stunting
+  haz_sd: 1.05
+  haz_weekly_sd: 0.012
+  whz_base: -0.92
+  whz_child_sd: 0.72
+  whz_food_insecure: -0.35
+  whz_lbw: -0.25
+  whz_sibling_sam: -0.30
+  whz_migration: -0.15
+  age_effect: {lt6: 0.20, m6_24: -0.30, m24_36: -0.10, m36_plus: 0.0}
+  ar_phi: 0.94
+  ar_sigma: 0.085
+  shock_decay: 0.82
+  illness_weekly_hazard: 0.011
+  illness_season: {7: 2.8, 8: 2.8, 9: 2.5, 6: 1.5, 10: 1.5}
+  illness_drop: [0.3, 0.8]
+  illness_food_insecure_mult: 1.6
+  illness_age_mult: {lt6: 0.6, m6_24: 1.8, m24_60: 1.0, m60_plus: 0.7}
+  thr_miss_base: 0.07
+  thr_miss_food_insecure: 0.12
+  thr_miss_after_miss: 0.45
+  thr_drift_per_week: -0.055
+  thr_drift_weeks: 4
+  migration_drift_per_week: -0.03
+
+measurement:
+  gm_missed: 0.09
+  weight_sd: 0.10
+  length_sd: 0.7
+  height_missing: 0.04
+  muac_share: 0.35
+  muac_whz_coef: 0.85
+  muac_noise_sd: 0.45
+  gross_error_rate: 0.015
+  remeasure_after_error: 0.85
+  heaping_awcs: {12: 0.62}
+  sambhav_followup: 0.7
+
+programme:
+  hcm_present: 0.85
+  hcm_present_ill: 0.35
+  illness_reported: 0.60
+  ekavach_coverage: 0.86
+  uwin_coverage: 0.92
+  family_id_coverage: 0.93
+  frs_coverage: 0.97
+
+messiness:
+  pt_duplicate: 0.015
+  ekavach_daymonth_swap: 0.06
+  family_id_year_only: 0.40
+  phone_changed: 0.05
+  baby_of_name_uwin: 0.25
+  typo_rate: 0.05

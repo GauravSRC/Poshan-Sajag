@@ -1,0 +1,170 @@
+{
+ "synthetic": true,
+ "window_days": 90,
+ "as_of": "2026-12-08",
+ "guard_recall_on_injected_errors": 0.9261,
+ "injected_errors": 203,
+ "by_error_type": {
+  "unit_slip": {
+   "injected": 75,
+   "flagged": 73
+  },
+  "implausible_drop": {
+   "injected": 106,
+   "flagged": 98
+  },
+  "digit_swap": {
+   "injected": 22,
+   "flagged": 17
+  }
+ },
+ "clean_readings": 16214,
+ "clean_readings_blocked": 0,
+ "false_block_rate": 0.0,
+ "centres": {
+  "AWC-01": {
+   "n": 193,
+   "heaping_share": 0.218,
+   "heaping_flag": false,
+   "issue_rate": 0.057,
+   "score": 93.4
+  },
+  "AWC-02": {
+   "n": 177,
+   "heaping_share": 0.198,
+   "heaping_flag": false,
+   "issue_rate": 0.0692,
+   "score": 93.1
+  },
+  "AWC-03": {
+   "n": 194,
+   "heaping_share": 0.201,
+   "heaping_flag": false,
+   "issue_rate": 0.018,
+   "score": 98.1
+  },
+  "AWC-04": {
+   "n": 215,
+   "heaping_share": 0.191,
+   "heaping_flag": false,
+   "issue_rate": 0.0372,
+   "score": 96.3
+  },
+  "AWC-05": {
+   "n": 184,
+   "heaping_share": 0.25,
+   "heaping_flag": false,
+   "issue_rate": 0.0272,
+   "score": 94.8
+  },
+  "AWC-06": {
+   "n": 194,
+   "heaping_share": 0.227,
+   "heaping_flag": false,
+   "issue_rate": 0.0528,
+   "score": 93.4
+  },
+  "AWC-07": {
+   "n": 138,
+   "heaping_share": 0.21,
+   "heaping_flag": false,
+   "issue_rate": 0.0507,
+   "score": 94.4
+  },
+  "AWC-08": {
+   "n": 176,
+   "heaping_share": 0.205,
+   "heaping_flag": false,
+   "issue_rate": 0.0455,
+   "score": 95.2
+  },
+  "AWC-09": {
+   "n": 201,
+   "heaping_share": 0.169,
+   "heaping_flag": false,
+   "issue_rate": 0.0199,
+   "score": 98.0
+  },
+  "AWC-10": {
+   "n": 198,
+   "heaping_share": 0.237,
+   "heaping_flag": false,
+   "issue_rate": 0.0455,
+   "score": 93.6
+  },
+  "AWC-11": {
+   "n": 208,
+   "heaping_share": 0.202,
+   "heaping_flag": false,
+   "issue_rate": 0.0445,
+   "score": 95.5
+  },
+  "AWC-12": {
+   "n": 207,
+   "heaping_share": 0.705,
+   "heaping_flag": true,
+   "issue_rate": 0.0459,
+   "score": 70.1
+  },
+  "AWC-13": {
+   "n": 186,
+   "heaping_share": 0.204,
+   "heaping_flag": false,
+   "issue_rate": 0.0444,
+   "score": 95.3
+  },
+  "AWC-14": {
+   "n": 195,
+   "heaping_share": 0.195,
+   "heaping_flag": false,
+   "issue_rate": 0.0462,
+   "score": 95.4
+  },
+  "AWC-15": {
+   "n": 193,
+   "heaping_share": 0.233,
+   "heaping_flag": false,
+   "issue_rate": 0.0117,
+   "score": 97.2
+  },
+  "AWC-16": {
+   "n": 184,
+   "heaping_share": 0.136,
+   "heaping_flag": false,
+   "issue_rate": 0.0476,
+   "score": 95.2
+  },
+  "AWC-17": {
+   "n": 179,
+   "heaping_share": 0.235,
+   "heaping_flag": false,
+   "issue_rate": 0.0656,
+   "score": 91.7
+  },
+  "AWC-18": {
+   "n": 176,
+   "heaping_share": 0.233,
+   "heaping_flag": false,
+   "issue_rate": 0.0312,
+   "score": 95.2
+  },
+  "AWC-19": {
+   "n": 170,
+   "heaping_share": 0.2,
+   "heaping_flag": false,
+   "issue_rate": 0.0412,
+   "score": 95.9
+  },
+  "AWC-20": {
+   "n": 181,
+   "heaping_share": 0.193,
+   "heaping_flag": false,
+   "issue_rate": 0.0166,
+   "score": 98.3
+  }
+ },
+ "heaping_flagged": [
+  "AWC-12"
+ ],
+ "since": "2026-09-09"
+}
