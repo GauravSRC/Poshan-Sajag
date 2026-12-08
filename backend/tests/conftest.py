@@ -11,6 +11,7 @@ for _name in list(os.environ):
 os.environ.setdefault("LLM_PROVIDER", "none")
 os.environ.setdefault("VOICE_PROVIDER_ORDER", "mock,browser")
 os.environ.setdefault("APP_ENV", "test")
+os.environ["STARTUP_WAIT"] = "true"
 _tmp = Path(tempfile.mkdtemp(prefix="poshan-test-"))
 os.environ["DATABASE_URL"] = f"sqlite:///{(_tmp / 'test.db').as_posix()}"
 os.environ.setdefault("JWT_SECRET", "test-secret-not-for-production-use-0123456789")

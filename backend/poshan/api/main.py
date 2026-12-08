@@ -19,17 +19,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from poshan import __version__
-from poshan.core import guards, metrics
+from poshan.core import guards, metrics, startup
 from poshan.core.config import get_settings
 from poshan.core.lean import heavy_modules_loaded, import_lightgbm
-from poshan.core.logging import configure_logging, get_logger, log_event, request_id_var
+from poshan.core.logging import configure_logging, get_logger, request_id_var
 from poshan.providers import chaos
 
 import_lightgbm()  # before anything else can pull in pandas / scikit-learn through LightGBM
 
 log = get_logger("poshan.api")
 API_PREFIX = "/api/v1"
-_started: dict[str, Any] = {}
 
 
 def rss_mb() -> float | None:
@@ -56,20 +55,22 @@ def peak_rss_mb() -> float | None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # Only cheap work here: the port opens when this reaches `yield`. The rest runs in the background.
     import anyio.to_thread
 
-    from poshan.core.seed import ensure_seeded
-    from poshan.risk.model import get_model
-
+    t0 = time.perf_counter()
+    settings = get_settings()
     # Bound concurrent sync handlers (Starlette's default is 40): keeps peak memory well under 512 MB
     # and matches the database pool size.
-    anyio.to_thread.current_default_thread_limiter().total_tokens = get_settings().api_threads
-    t0 = time.perf_counter()
-    reseeded = ensure_seeded()
-    model = get_model()
-    _started.update(seconds=round(time.perf_counter() - t0, 2), reseeded=reseeded, model_version=model.version)
-    log_event(log, "startup", **_started, rss_mb=rss_mb())
-    yield
+    anyio.to_thread.current_default_thread_limiter().total_tokens = settings.api_threads
+    log.info("startup: config ok %dms (env=%s db=%s)", (time.perf_counter() - t0) * 1000, settings.app_env,
+             "sqlite" if settings.is_sqlite else "postgres")
+    stop = startup.begin(wait=settings.startup_wait)
+    log.info("startup: serving, %dms", (time.perf_counter() - t0) * 1000)
+    try:
+        yield
+    finally:
+        stop.set()
 
 
 def create_app() -> FastAPI:
@@ -84,6 +85,16 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json",
         lifespan=lifespan,
     )
+    # registered before CORS, so that CORS wraps it and the browser can read the 503
+    @app.middleware("http")
+    async def startup_gate(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        path = request.url.path
+        if (startup.state["pending"] and path.startswith(f"{API_PREFIX}/")
+                and path not in (f"{API_PREFIX}/ready", f"{API_PREFIX}/metrics")):
+            return JSONResponse({"detail": "The server is starting. Try again shortly."}, status_code=503,
+                                headers={"Retry-After": "5"})
+        return await call_next(request)
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.origins,
@@ -126,7 +137,7 @@ def create_app() -> FastAPI:
         return response
 
     @app.get("/health", tags=["ops"])
-    def health() -> dict[str, str]:
+    async def health() -> dict[str, str]:
         """Liveness probe. Does not touch the database."""
         return {"status": "ok", "version": __version__}
 
@@ -139,14 +150,17 @@ def create_app() -> FastAPI:
         from poshan.core.db import session_factory
         from poshan.core.seed import seeded_at
 
+        if startup.state["pending"]:
+            return JSONResponse({"ready": False, "phase": startup.state["phase"], "error": startup.state["error"]},
+                                status_code=503)
         try:
             with session_factory()() as db:
                 db.execute(text("SELECT 1"))
                 seeded = seeded_at(db)
         except Exception as e:  # pragma: no cover - depends on the database
             return JSONResponse({"ready": False, "error": type(e).__name__}, status_code=503)
-        ok = seeded is not None and bool(_started.get("model_version"))
-        return JSONResponse({"ready": ok, "seeded_at": seeded, **_started}, status_code=200 if ok else 503)
+        ok = seeded is not None and bool(startup.info.get("model_version"))
+        return JSONResponse({"ready": ok, "seeded_at": seeded, **startup.info}, status_code=200 if ok else 503)
 
     @app.get("/metrics", tags=["ops"])
     @app.get(f"{API_PREFIX}/metrics", tags=["ops"], include_in_schema=False)
@@ -158,8 +172,8 @@ def create_app() -> FastAPI:
 
         lim = anyio.to_thread.current_default_thread_limiter()
         pool = get_engine().pool
-        return {**metrics.snapshot(), "model_version": _started.get("model_version"),
-                "startup_seconds": _started.get("seconds"), "rss_mb": rss_mb(), "peak_rss_mb": peak_rss_mb(),
+        return {**metrics.snapshot(), "model_version": startup.info.get("model_version"),
+                "startup_seconds": startup.info.get("seconds"), "rss_mb": rss_mb(), "peak_rss_mb": peak_rss_mb(),
                 "heavy_modules_loaded": heavy_modules_loaded(),
                 "threads": {"limit": lim.total_tokens, "busy": lim.borrowed_tokens},
                 "db_pool": {"checked_out": getattr(pool, "checkedout", lambda: None)(),

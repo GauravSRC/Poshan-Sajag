@@ -20,12 +20,14 @@ _engine: Engine | None = None
 _session_factory: sessionmaker[Session] | None = None
 
 
-def postgres_kwargs(url: str, disable_prepared: bool) -> dict[str, Any]:
-    kwargs: dict[str, Any] = {"pool_pre_ping": True, "pool_recycle": 300}
+def postgres_kwargs(url: str, disable_prepared: bool, connect_timeout_s: int = 10) -> dict[str, Any]:
+    connect_args: dict[str, Any] = {"connect_timeout": connect_timeout_s}
+    kwargs: dict[str, Any] = {"pool_pre_ping": True, "pool_recycle": 300, "pool_timeout": 10,
+                              "connect_args": connect_args}
     # transaction poolers hand each transaction to a different server connection, which breaks
     # psycopg's automatic prepared statements
     if disable_prepared or "-pooler" in (make_url(url).host or ""):
-        kwargs["connect_args"] = {"prepare_threshold": None}
+        connect_args["prepare_threshold"] = None
     return kwargs
 
 
@@ -40,8 +42,16 @@ def _make_engine(url: str) -> Engine:
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 15}
     else:
-        kwargs.update(postgres_kwargs(url, settings.db_disable_prepared))
+        kwargs.update(postgres_kwargs(url, settings.db_disable_prepared, settings.db_connect_timeout_s))
     eng = create_engine(url, **kwargs)
+    if eng.dialect.name == "postgresql":
+        # set inside each transaction: poolers reject or lose session-level settings
+        limits = (f"SELECT set_config('statement_timeout', '{int(settings.db_statement_timeout_ms)}', true), "
+                  f"set_config('lock_timeout', '{int(settings.db_lock_timeout_ms)}', true)")
+
+        @event.listens_for(eng, "begin")
+        def _timeouts(conn: Any) -> None:
+            conn.exec_driver_sql(limits)
     if url.startswith("sqlite"):
         @event.listens_for(eng, "connect")
         def _pragmas(dbapi_conn: Any, _: Any) -> None:

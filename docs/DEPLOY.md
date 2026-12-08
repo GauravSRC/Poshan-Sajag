@@ -58,6 +58,16 @@ cd frontend; $env:DEV_HTTPS = "1"; npm run dev
 Open `https://<laptop-ip>:5173` on a phone on the same network and accept the self-signed certificate warning
 once. Use this only on a network you trust.
 
+## Startup and readiness
+The port opens first; connecting, model loading and seeding follow in the background. `/health` answers 200 as
+soon as the server listens. `/ready` answers 503 (with the current step) and API calls answer 503 with
+`Retry-After` until seeding finishes. A database that cannot be reached is logged and retried.
+
+Measured on a laptop with the process capped at a tenth of one CPU and SQLite: listening after about 36 s, ready
+after about 4.5 minutes; uncapped, about 4 s and 7 s. Peak memory 171 MB. Seeding sends about 8,500 statements,
+so put the database in the same region as the API. Without `DATABASE_URL` the free plan reseeds after every
+restart. Seeding against a Postgres server has not been tested.
+
 ## Demo day
 The free plan sleeps when idle. Open `/ready` and the app 10 minutes before, or switch `plan` to `starter`.
 Reset demo data from **Responsible AI → Reset demo data** (admin).

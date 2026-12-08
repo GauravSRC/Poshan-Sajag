@@ -63,6 +63,10 @@ class Settings(BaseSettings):
 
     db_pool_size: int | None = None           # unset: sized from api_threads
     db_disable_prepared: bool = False         # always on for "-pooler" hosts
+    db_connect_timeout_s: int = 10            # Postgres only, as are the two below
+    db_statement_timeout_ms: int = 15_000
+    db_lock_timeout_ms: int = 5_000
+    startup_wait: bool = False                # tests: finish seeding before serving
 
     max_request_bytes: int = 2_000_000
     api_threads: int = 8          # concurrent sync handlers; bounds memory on a 512 MB instance
@@ -72,6 +76,9 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _normalise_db_url(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            return "sqlite:///./poshan.db"
         # Hosted Postgres providers hand out postgres:// or postgresql:// URLs;
         # SQLAlchemy needs the psycopg (v3) driver spelled out.
         if v.startswith("postgres://"):

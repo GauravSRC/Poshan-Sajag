@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+import time
 from datetime import timedelta
 
 import pytest
@@ -9,7 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from poshan.api.main import app
-from poshan.core import guards, ratelimit
+from poshan.core import guards, ratelimit, startup
 from poshan.core.audit import audit, verify
 from poshan.core.clock import get_clock
 from poshan.core.config import Settings, get_settings
@@ -208,6 +210,39 @@ def test_provider_status(client) -> None:  # type: ignore[no-untyped-def]
 def test_pooled_postgres_hosts_turn_off_prepared_statements() -> None:
     pooled = "postgresql+psycopg://u:p@ep-x-pooler.region.example.tech/db"
     direct = "postgresql+psycopg://u:p@ep-x.region.example.tech/db"
-    assert postgres_kwargs(pooled, False)["connect_args"] == {"prepare_threshold": None}
-    assert "connect_args" not in postgres_kwargs(direct, False)
-    assert postgres_kwargs(direct, True)["connect_args"] == {"prepare_threshold": None}
+    assert postgres_kwargs(pooled, False)["connect_args"] == {"connect_timeout": 10, "prepare_threshold": None}
+    assert postgres_kwargs(direct, False)["connect_args"] == {"connect_timeout": 10}
+    assert postgres_kwargs(direct, True)["connect_args"]["prepare_threshold"] is None
+    assert postgres_kwargs(direct, False)["pool_pre_ping"] is True
+
+
+def test_an_empty_database_url_means_sqlite() -> None:
+    assert Settings(database_url="  ").database_url == "sqlite:///./poshan.db"
+
+
+def test_the_server_answers_while_the_database_is_unreachable(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    release = threading.Event()
+
+    def unreachable() -> None:
+        release.wait(30)
+        raise ConnectionError("database unreachable")
+
+    monkeypatch.setattr(get_settings(), "startup_wait", False)
+    monkeypatch.setattr(startup, "_ping", unreachable)
+    try:
+        with TestClient(app) as c:
+            assert c.get("/health").status_code == 200
+            assert c.get("/ready").status_code == 503
+            waiting = c.get(f"{V1}/auth/demo-users", headers={"Origin": get_settings().origins[0]})
+            assert waiting.status_code == 503 and waiting.headers["retry-after"] == "5"
+            assert waiting.headers["access-control-allow-origin"] == get_settings().origins[0]
+            release.set()
+            for _ in range(100):
+                if startup.state["error"]:
+                    break
+                time.sleep(0.05)
+            assert c.get("/ready").json()["error"] == "ConnectionError"
+            assert c.get("/health").status_code == 200
+    finally:
+        release.set()
+        startup.state.update(pending=False, phase="idle", error=None)
