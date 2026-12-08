@@ -735,7 +735,7 @@ def _summary(out: dict[str, Any], demo_today: date) -> dict[str, Any]:
 
 def write_artifacts(out: dict[str, Any], demo_today: date, data_dir: Path) -> dict[str, Any]:
     data_dir.mkdir(parents=True, exist_ok=True)
-    (data_dir / "awcs.json").write_text(json.dumps(out["awcs"], ensure_ascii=False, indent=1), encoding="utf-8")
+    (data_dir / "awcs.json").write_text(json.dumps(out["awcs"], ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     for name, rows in out.items():
         if name == "awcs":
             continue
@@ -745,7 +745,7 @@ def write_artifacts(out: dict[str, Any], demo_today: date, data_dir: Path) -> di
                 df[col] = pd.to_datetime(df[col])
         df.to_parquet(data_dir / f"{name}.parquet", index=False, compression="zstd")
     summary = _summary(out, demo_today)
-    (data_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    (data_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     return summary
 
 

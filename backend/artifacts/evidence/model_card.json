@@ -65,11 +65,11 @@
   },
   "calibration": "centred isotonic regression on the out-of-time validation window, stored as breakpoints",
   "thresholds": {
-   "rising": 0.213,
-   "watch": 0.117,
+   "rising": 0.154,
+   "watch": 0.104,
    "uncertainty_band": 0.05
   },
-  "boost_rounds": 94
+  "boost_rounds": 110
  },
  "data": {
   "source": "Synthetic block of 20 Anganwadi centres (see docs/DATA.md); no real child data",
@@ -108,10 +108,10 @@
      "n": 3519,
      "positives": 410,
      "prevalence": 0.1165,
-     "auroc": 0.8817,
-     "auprc": 0.526,
-     "brier": 0.074,
-     "ece_15": 0.0231,
+     "auroc": 0.8824,
+     "auprc": 0.5291,
+     "brier": 0.0736,
+     "ece_15": 0.0226,
      "top5": {
       "k": 5,
       "precision_at_k": 0.45,
@@ -119,10 +119,10 @@
       "awc_weeks": 96
      },
      "at_rising_threshold": {
-      "threshold": 0.213,
-      "flag_rate": 0.2055,
-      "precision": 0.4025,
-      "recall": 0.7098
+      "threshold": 0.154,
+      "flag_rate": 0.2009,
+      "precision": 0.4059,
+      "recall": 0.7
      }
     },
     "B1": {
@@ -156,21 +156,21 @@
      "n": 4642,
      "positives": 569,
      "prevalence": 0.1226,
-     "auroc": 0.8717,
-     "auprc": 0.5196,
-     "brier": 0.0795,
-     "ece_15": 0.0216,
+     "auroc": 0.8718,
+     "auprc": 0.5228,
+     "brier": 0.0793,
+     "ece_15": 0.0166,
      "top5": {
       "k": 5,
-      "precision_at_k": 0.4531,
-      "recall_at_capacity": 0.5097,
+      "precision_at_k": 0.4516,
+      "recall_at_capacity": 0.5079,
       "awc_weeks": 128
      },
      "at_rising_threshold": {
-      "threshold": 0.213,
-      "flag_rate": 0.2148,
-      "precision": 0.4022,
-      "recall": 0.7047
+      "threshold": 0.154,
+      "flag_rate": 0.21,
+      "precision": 0.4082,
+      "recall": 0.6995
      }
     },
     "B1": {
@@ -204,10 +204,10 @@
      "n": 1112,
      "positives": 95,
      "prevalence": 0.0854,
-     "auroc": 0.9175,
-     "auprc": 0.5077,
-     "brier": 0.0656,
-     "ece_15": 0.0733,
+     "auroc": 0.9186,
+     "auprc": 0.5235,
+     "brier": 0.0626,
+     "ece_15": 0.0698,
      "top5": {
       "k": 5,
       "precision_at_k": 0.4,
@@ -215,10 +215,10 @@
       "awc_weeks": 32
      },
      "at_rising_threshold": {
-      "threshold": 0.213,
-      "flag_rate": 0.259,
-      "precision": 0.3021,
-      "recall": 0.9158
+      "threshold": 0.154,
+      "flag_rate": 0.2545,
+      "precision": 0.2968,
+      "recall": 0.8842
      }
     },
     "B1": {
@@ -252,21 +252,21 @@
      "n": 4744,
      "positives": 510,
      "prevalence": 0.1075,
-     "auroc": 0.9104,
-     "auprc": 0.5667,
-     "brier": 0.0668,
-     "ece_15": 0.0376,
+     "auroc": 0.9106,
+     "auprc": 0.5626,
+     "brier": 0.0656,
+     "ece_15": 0.0321,
      "top5": {
       "k": 5,
-      "precision_at_k": 0.4609,
-      "recall_at_capacity": 0.6235,
+      "precision_at_k": 0.4652,
+      "recall_at_capacity": 0.6294,
       "awc_weeks": 138
      },
      "at_rising_threshold": {
-      "threshold": 0.213,
-      "flag_rate": 0.2519,
-      "precision": 0.3607,
-      "recall": 0.8451
+      "threshold": 0.154,
+      "flag_rate": 0.2382,
+      "precision": 0.3681,
+      "recall": 0.8157
      }
     },
     "B1": {
@@ -321,9 +321,9 @@
    "B2": {
     "n": 151,
     "median_lead_days": 28.0,
-    "mean_lead_days": 28.3,
-    "pct_flagged_ge30d": 0.4106,
-    "pct_flagged_before_onset": 0.7616
+    "mean_lead_days": 28.4,
+    "pct_flagged_ge30d": 0.4172,
+    "pct_flagged_before_onset": 0.7682
    },
    "ci95_bootstrap_awcs": {
     "B0.median_lead_days": [
@@ -347,16 +347,16 @@
      29.0
     ],
     "B2.pct_flagged_ge30d": [
-     0.3406,
-     0.4783
+     0.3576,
+     0.4803
     ],
     "B2_minus_B1.pct_flagged_ge30d": [
-     -0.038,
-     0.0891
+     -0.0207,
+     0.0878
     ],
     "B2_minus_B1.mean_lead_days": [
-     -0.7931,
-     4.2016
+     -0.7755,
+     4.6286
     ]
    },
    "held_out_awcs_only": {
@@ -370,9 +370,9 @@
     "B2": {
      "n": 22,
      "median_lead_days": 28.0,
-     "mean_lead_days": 28.0,
-     "pct_flagged_ge30d": 0.4091,
-     "pct_flagged_before_onset": 0.7727
+     "mean_lead_days": 30.7,
+     "pct_flagged_ge30d": 0.4545,
+     "pct_flagged_before_onset": 0.8182
     }
    }
   },
@@ -381,31 +381,31 @@
  "fairness": {
   "sex": {
    "recall_by_group": {
-    "F": 0.6934,
+    "F": 0.6762,
     "M": 0.781
    },
-   "recall_gap": 0.0876,
+   "recall_gap": 0.1048,
    "recall_gap_ci95": [
-    0.0081,
-    0.2301
+    0.0082,
+    0.2467
    ],
    "meets_target": false,
-   "explanation": "Gap of 8.8 points exceeds the 5-point target (95% CI 0.8-23.0 points; the interval is wide because cases are few). Children who went on to MAM/SAM started from mean WHZ -1.65 in group F vs -1.76 in group M. Share of those outcomes met by MUAC alone (fixed 125 mm cut-off): F 7%, M 1%. The attribute is not a model input. Next step: re-check the gap on real pilot data and review the cut-off with programme officers before changing anything.",
+   "explanation": "Gap of 10.5 points exceeds the 5-point target (95% CI 0.8-24.7 points; the interval is wide because cases are few). Children who went on to MAM/SAM started from mean WHZ -1.65 in group F vs -1.76 in group M. Share of those outcomes met by MUAC alone (fixed 125 mm cut-off): F 7%, M 1%. The attribute is not a model input. Next step: re-check the gap on real pilot data and review the cut-off with programme officers before changing anything.",
    "unlinked": null
   },
   "social_group": {
    "recall_by_group": {
-    "A": 0.7273,
-    "B": 0.6853,
+    "A": 0.7233,
+    "B": 0.6599,
     "C": 0.7806
    },
-   "recall_gap": 0.0953,
+   "recall_gap": 0.1207,
    "recall_gap_ci95": [
-    0.027,
-    0.3065
+    0.0322,
+    0.335
    ],
    "meets_target": false,
-   "explanation": "Gap of 9.5 points exceeds the 5-point target (95% CI 2.7-30.6 points; the interval is wide because cases are few). Children who went on to MAM/SAM started from mean WHZ -1.7 in group B vs -1.78 in group C. Share of those outcomes met by MUAC alone (fixed 125 mm cut-off): A 6%, B 1%, C 0%. The attribute is not a model input. Next step: re-check the gap on real pilot data and review the cut-off with programme officers before changing anything.",
+   "explanation": "Gap of 12.1 points exceeds the 5-point target (95% CI 3.2-33.5 points; the interval is wide because cases are few). Children who went on to MAM/SAM started from mean WHZ -1.7 in group B vs -1.78 in group C. Share of those outcomes met by MUAC alone (fixed 125 mm cut-off): A 6%, B 1%, C 0%. The attribute is not a model input. Next step: re-check the gap on real pilot data and review the cut-off with programme officers before changing anything.",
    "unlinked": {
     "n": 468,
     "recall": 0.8136
@@ -475,15 +475,15 @@
   ]
  },
  "backtest": {
-  "onsets_flagged_before_onset": "76% vs 0% today",
-  "onsets_flagged_30_days_early": "41% vs 0% today",
+  "onsets_flagged_before_onset": "77% vs 0% today",
+  "onsets_flagged_30_days_early": "42% vs 0% today",
   "median_lead_days": "28 days vs 0 today",
   "extra_visits_per_awc_week": 5.0
  },
  "limitations": [
-  "All metrics are measured on synthetic data generated with assumed mechanisms (missed rations, illness, lean season, migration); they validate the pipeline, not real-world performance.",
-  "On this data the full model's lead-time gain over a growth-only model is modest and its 95% interval (-3.8 to 8.9 points) includes zero; whether non-growth signals add lift must be measured on real data.",
-  "Held-out centres are less well calibrated (ECE 0.073 vs 0.023 on validation); calibration should be refitted per district in a pilot.",
+  "All metrics are measured on synthetic data simulated from assumed mechanisms (missed rations, illness, lean season, migration); they validate the pipeline, not real-world performance.",
+  "On this data the full model's lead-time gain over a growth-only model is modest and its 95% interval (-2.1 to 8.8 points) includes zero; whether non-growth signals add lift must be measured on real data.",
+  "Held-out centres are less well calibrated (ECE 0.070 vs 0.023 on validation); calibration should be refitted per district in a pilot.",
   "Recall gaps exceed the 5-point target for: sex, social_group (see Fairness); the intervals are wide because cases are few.",
   "Feature definitions assume monthly growth monitoring and timely data entry in source systems."
  ],

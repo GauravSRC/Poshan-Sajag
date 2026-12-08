@@ -20,13 +20,13 @@ from typing import Any, Literal
 
 import yaml
 
-from poshan.growth.zscores import ZScores, nutrition_status, zscores
+from poshan.growth.zscores import ZScores, expected_weight_gain, nutrition_status, zscores
 
 Severity = Literal["ok", "warn", "block"]
 IssueSeverity = Literal["info", "warn", "block"]
 
 WEIGHT_DROP_PCT = -0.10
-WEIGHT_JUMP_PCT = 0.15
+WEIGHT_JUMP_PCT = 0.12   # net of the WHO-expected gain for the interval
 CHANGE_WINDOW_DAYS = 35
 LENGTH_DECREASE_CM = 1.5
 MAX_AGE_MONTHS = 72
@@ -186,9 +186,15 @@ def check(sex: str, dob: date, reading: Reading, history: Sequence[PriorReading]
             diff = abs(reading.weight_kg - prev_w.weight_kg)
             params = {"prev": _fmt(prev_w.weight_kg), "diff": _fmt(diff), "when": when_hi, "when_en": when_en,
                       "pct": round(pct * 100, 1)}
+            # A jump is judged net of the WHO-expected gain for the interval: a young infant
+            # normally gains well over 15% in a month.
+            prev_waz = zscores(sex, dob, prev_w.on, weight_kg=prev_w.weight_kg).waz if prev_w.on >= dob else None
+            expected = expected_weight_gain(sex, (prev_w.on - dob).days, (reading.on - dob).days,
+                                            prev_waz if prev_waz is not None else 0.0) or 0.0
+            excess = (reading.weight_kg - prev_w.weight_kg - max(expected, 0.0)) / prev_w.weight_kg
             if pct < WEIGHT_DROP_PCT:
                 issues.append(Issue("DQ_WEIGHT_DROP", "warn", params))
-            elif pct > WEIGHT_JUMP_PCT:
+            elif excess > WEIGHT_JUMP_PCT:
                 issues.append(Issue("DQ_WEIGHT_JUMP", "warn", params))
     prev_h = next((h for h in reversed(prior) if h.height_cm is not None), None)
     if reading.height_cm is not None and reading.height_cm >= 3 and prev_h is not None and prev_h.height_cm:

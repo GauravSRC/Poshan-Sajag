@@ -87,8 +87,11 @@ From [`artifacts/evidence/dq.json`](../backend/artifacts/evidence/dq.json):
   95/108, digit swaps 17/20); 13 of the 18 misses are implausible drops.
 - 13 of 16,247 clean readings (0.08%) were blocked. A block only asks for a re-weigh; it never
   withholds a service.
-- Centre data-quality score (last 90 days): AWC-07 94%; AWC-12 69% with the heaping flag
+- Centre data-quality score (last 90 days): AWC-07 98%; AWC-12 70% with the heaping flag
   (74.2% of weights end in .0/.5 vs ≈20% expected).
+- A weight *gain* is judged net of the WHO-expected gain for the child's age and interval
+  (flag when the excess is above 12% of the previous weight). An earlier flat 15% rule flagged
+  normal growth in young infants (e.g. 4.4 → 5.3 kg in the second month).
 
 ## Scripted demo cases (all fictional)
 
@@ -101,8 +104,8 @@ From [`artifacts/evidence/dq.json`](../backend/artifacts/evidence/dq.json):
 | कबीर Kabir, M, 9 m | AWC-07 | 8.4 kg last month; the demo logs 7.2 kg (re-weigh prompt), then 8.5 kg |
 | दीपक Deepak, M, 18 m | AWC-15 | SAM, appetite test failed; NRC referral pending 52 h (escalated) |
 
-The demo centre AWC-07 is curated so that these scripted children are its only acute or rising
-cases: for its other children the latent WHZ recovers to at least −1.0 over the 90 days before the
+The demo centre AWC-07 is curated so that these scripted children are its only acute cases and
+lead its rising list (one unscripted child, PS-07-0024, is also rising, at lower risk): for its other children the latent WHZ recovers to at least −1.0 over the 90 days before the
 last 120 days and stays there, recent readings use low measurement noise (calibrated equipment), and
 infants are not stunted enough to trip the under-6-month flag. This keeps the demo list stable; it
 is documented here because it makes AWC-07 healthier than the rest of the block.

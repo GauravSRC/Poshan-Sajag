@@ -24,6 +24,8 @@ frontend/playwright-report/
 # Local databases and runtime caches
 backend/*.db
 backend/*.db-journal
+backend/*.db-wal
+backend/*.db-shm
 backend/.cache/
 
 # Logs

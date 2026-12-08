@@ -270,7 +270,7 @@ def run() -> dict[str, Any]:
         "subgroups_test": subgroup_tables(test_all, th2["rising"]),
     }
     out = s.artifacts_dir / "evidence" / "model_eval.json"
-    out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
     _save_val_set(s.artifacts_dir / "model" / "val_set.npz", sets["validation (calibration fit)"])
     _print(report)
     return report

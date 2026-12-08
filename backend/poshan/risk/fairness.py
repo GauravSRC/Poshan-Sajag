@@ -140,7 +140,7 @@ def run() -> dict[str, Any]:
         **audit(test, sc.meta["thresholds"]["rising"], muac_only_outcomes(test, sc.kids)),
     }
     (s.artifacts_dir / "evidence" / "fairness.json").write_text(json.dumps(report, indent=1, ensure_ascii=False),
-                                                                encoding="utf-8")
+                                                                encoding="utf-8", newline="\n")
     for k, v in report["findings"].items():
         print(k, v["recall_by_group"], "gap", v["recall_gap"], v["recall_gap_ci95"], "meets", v["meets_target"])
     return report

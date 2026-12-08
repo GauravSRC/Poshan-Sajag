@@ -26,141 +26,141 @@
    "n": 207,
    "heaping_share": 0.174,
    "heaping_flag": false,
-   "issue_rate": 0.0326,
-   "score": 96.7
+   "issue_rate": 0.0254,
+   "score": 97.5
   },
   "AWC-02": {
    "n": 183,
    "heaping_share": 0.24,
    "heaping_flag": false,
-   "issue_rate": 0.0492,
-   "score": 93.1
+   "issue_rate": 0.041,
+   "score": 93.9
   },
   "AWC-03": {
    "n": 183,
    "heaping_share": 0.202,
    "heaping_flag": false,
-   "issue_rate": 0.0246,
-   "score": 97.4
+   "issue_rate": 0.0109,
+   "score": 98.8
   },
   "AWC-04": {
    "n": 198,
    "heaping_share": 0.212,
    "heaping_flag": false,
-   "issue_rate": 0.0404,
-   "score": 95.4
+   "issue_rate": 0.0202,
+   "score": 97.4
   },
   "AWC-05": {
    "n": 186,
    "heaping_share": 0.263,
    "heaping_flag": false,
-   "issue_rate": 0.0484,
-   "score": 92.0
+   "issue_rate": 0.0403,
+   "score": 92.8
   },
   "AWC-06": {
    "n": 193,
    "heaping_share": 0.223,
    "heaping_flag": false,
-   "issue_rate": 0.0389,
-   "score": 95.0
+   "issue_rate": 0.0233,
+   "score": 96.5
   },
   "AWC-07": {
    "n": 124,
    "heaping_share": 0.21,
    "heaping_flag": false,
-   "issue_rate": 0.0544,
-   "score": 94.1
+   "issue_rate": 0.0181,
+   "score": 97.7
   },
   "AWC-08": {
    "n": 198,
    "heaping_share": 0.242,
    "heaping_flag": false,
-   "issue_rate": 0.0631,
-   "score": 91.6
+   "issue_rate": 0.0556,
+   "score": 92.3
   },
   "AWC-09": {
    "n": 199,
    "heaping_share": 0.191,
    "heaping_flag": false,
-   "issue_rate": 0.0126,
-   "score": 98.7
+   "issue_rate": 0.0075,
+   "score": 99.2
   },
   "AWC-10": {
    "n": 197,
    "heaping_share": 0.208,
    "heaping_flag": false,
-   "issue_rate": 0.0508,
-   "score": 94.5
+   "issue_rate": 0.0305,
+   "score": 96.5
   },
   "AWC-11": {
    "n": 190,
    "heaping_share": 0.2,
    "heaping_flag": false,
-   "issue_rate": 0.0487,
-   "score": 95.1
+   "issue_rate": 0.0276,
+   "score": 97.2
   },
   "AWC-12": {
    "n": 198,
    "heaping_share": 0.742,
    "heaping_flag": true,
-   "issue_rate": 0.0354,
-   "score": 69.3
+   "issue_rate": 0.0278,
+   "score": 70.1
   },
   "AWC-13": {
    "n": 197,
    "heaping_share": 0.183,
    "heaping_flag": false,
-   "issue_rate": 0.0609,
-   "score": 93.9
+   "issue_rate": 0.0279,
+   "score": 97.2
   },
   "AWC-14": {
    "n": 201,
    "heaping_share": 0.204,
    "heaping_flag": false,
-   "issue_rate": 0.0348,
-   "score": 96.3
+   "issue_rate": 0.0249,
+   "score": 97.3
   },
   "AWC-15": {
    "n": 192,
    "heaping_share": 0.208,
    "heaping_flag": false,
-   "issue_rate": 0.0469,
-   "score": 94.9
+   "issue_rate": 0.0234,
+   "score": 97.2
   },
   "AWC-16": {
    "n": 186,
    "heaping_share": 0.231,
    "heaping_flag": false,
-   "issue_rate": 0.0551,
-   "score": 92.9
+   "issue_rate": 0.0336,
+   "score": 95.1
   },
   "AWC-17": {
    "n": 188,
    "heaping_share": 0.229,
    "heaping_flag": false,
-   "issue_rate": 0.0279,
-   "score": 95.8
+   "issue_rate": 0.0253,
+   "score": 96.0
   },
   "AWC-18": {
    "n": 189,
    "heaping_share": 0.148,
    "heaping_flag": false,
-   "issue_rate": 0.0317,
-   "score": 96.8
+   "issue_rate": 0.0159,
+   "score": 98.4
   },
   "AWC-19": {
    "n": 201,
    "heaping_share": 0.209,
    "heaping_flag": false,
-   "issue_rate": 0.0522,
-   "score": 94.3
+   "issue_rate": 0.0323,
+   "score": 96.3
   },
   "AWC-20": {
    "n": 183,
    "heaping_share": 0.186,
    "heaping_flag": false,
-   "issue_rate": 0.0437,
-   "score": 95.6
+   "issue_rate": 0.0383,
+   "score": 96.2
   }
  },
  "heaping_flagged": [

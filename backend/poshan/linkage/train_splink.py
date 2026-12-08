@@ -242,8 +242,8 @@ def run() -> dict[str, Any]:
     df.to_parquet(out_dir / "records.parquet", index=False)
     (out_dir / "clusters.json").write_text(json.dumps(
         {"auto_link_threshold": AUTO_LINK, "src_to_child": dict(sorted(src_to_golden.items())),
-         "orphan_records": sorted(s for s, c in clusters.items() if c in set(orphans))}, indent=0), encoding="utf-8")
-    (out_dir / "review_pairs.json").write_text(json.dumps(pairs, ensure_ascii=False, indent=1), encoding="utf-8")
+         "orphan_records": sorted(s for s, c in clusters.items() if c in set(orphans))}, indent=0), encoding="utf-8", newline="\n")
+    (out_dir / "review_pairs.json").write_text(json.dumps(pairs, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     lambda_ = model.get("probability_two_random_records_match")
     evidence = {
         "synthetic": True,
@@ -259,7 +259,7 @@ def run() -> dict[str, Any]:
     }
     ev_path = s.artifacts_dir / "evidence" / "linkage.json"
     ev_path.parent.mkdir(parents=True, exist_ok=True)
-    ev_path.write_text(json.dumps(evidence, indent=1), encoding="utf-8")
+    ev_path.write_text(json.dumps(evidence, indent=1), encoding="utf-8", newline="\n")
     return evidence
 
 

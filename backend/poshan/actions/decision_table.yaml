@@ -1,0 +1,209 @@
+# Poshan Sajag decision table: one active action per child.
+# Resolution order (never changed by the model): safety (SAM / under 6 months) -> blocking data quality
+# -> MAM -> rising (the driver with the largest SHAP contribution) -> routine.
+# `due_days` 0 = today. `with` = who the worker involves. `followup_days` schedules the automatic
+# re-weigh / review once the action is done. `handoff` creates an ANM queue item (eKavach hand-off stub).
+# Sources cite the guideline the step follows; step numbers must be verified against the official text
+# before any field use. This table is a prototype, not clinical guidance.
+version: "2026.12-1"
+
+sources:
+  who2023: "WHO Guideline on prevention and management of wasting and nutritional oedema (2023)"
+  cmam: "MoWCD/MoHFW Protocol for Management of Malnutrition in Children (community-based management; verify step numbers)"
+  sambhav: "Sambhav Abhiyan (UP): fortnightly AWW home visits for identified malnourished children"
+  gm: "ICDS growth monitoring and promotion (monthly weighing)"
+  poshan: "Poshan Sajag data-quality guard (re-measure before acting on a suspicious reading)"
+
+classes: [safety, dq, overdue, mam, rising, watch, followup]
+
+rules:
+  - id: R-SAM-COMP
+    class: safety
+    priority: 10
+    when: "SAM and (oedema or medical complication or appetite test failed)"
+    text:
+      hi: "आज ही NRC भेजें; ज़रूरत हो तो 108 बुलाएँ"
+      en: "Refer to NRC today; call 108 if needed"
+    owner: aww
+    with: ANM
+    due_days: 0
+    followup_days: 14
+    handoff: nrc_referral
+    escalate: {after_hours: 48, to: [cdpo, anm], kind: SAM_REFERRAL_48H}
+    source: [who2023, cmam]
+
+  - id: R-SAM-APPETITE
+    class: safety
+    priority: 11
+    when: "SAM and appetite test not done"
+    text:
+      hi: "आज भूख परीक्षण करें और ANM को बताएँ"
+      en: "Do the appetite test today and inform the ANM"
+    owner: aww
+    with: ANM
+    due_days: 0
+    handoff: appetite_test
+    source: [cmam]
+
+  - id: R-SAM-PASS
+    class: safety
+    priority: 12
+    when: "SAM, appetite test passed, no complication"
+    text:
+      hi: "समुदाय-आधारित प्रबंधन शुरू करें: ANM/MO जाँच, अतिरिक्त पोषण, प्रोटोकॉल अनुसार वज़न"
+      en: "Start community-based management: ANM/MO check, extra nutrition, weigh as per protocol"
+    owner: aww
+    with: ANM/MO
+    due_days: 2
+    followup_days: 7
+    handoff: cmam
+    source: [who2023, cmam, sambhav]
+
+  - id: R-U6
+    class: safety
+    priority: 13
+    when: "age < 6 months with a wasting/underweight flag"
+    text:
+      hi: "आज ही चिकित्सा जाँच हेतु ANM/MO को दिखाएँ"
+      en: "Show to the ANM/MO for a medical check today"
+    owner: aww
+    with: ANM
+    due_days: 0
+    followup_days: 7
+    handoff: medical_check
+    source: [who2023]
+
+  - id: R-DQ
+    class: dq
+    priority: 20
+    when: "newest reading is suspicious (warn) or blocked and not yet re-measured or confirmed"
+    text:
+      hi: "पहले दोबारा मापें"
+      en: "Re-measure first"
+    owner: aww
+    with: null
+    due_days: 0
+    source: [poshan]
+
+  - id: R-MAM
+    class: mam
+    priority: 30
+    when: "MAM"
+    text:
+      hi: "MAM देखभाल में नामांकन: पूरक पोषण + परामर्श; हर 15 दिन वज़न"
+      en: "Enrol in MAM care: supplementary nutrition + counselling; weigh every 15 days"
+    owner: aww
+    with: null
+    due_days: 7
+    followup_days: 15
+    escalate: {cycles_without_gain: 2, to: [supervisor, anm], kind: MAM_NO_GAIN}
+    source: [who2023, cmam, sambhav]
+
+  - id: R-RISE-THR
+    class: rising
+    priority: 40
+    driver: thr
+    when: "rising and THR missed in at least 2 of the last 3 cycles"
+    text:
+      hi: "घर जाकर पूछें कि THR क्यों नहीं ली; अगली THR की तारीख तय करें; सहायक माँ से जोड़ें"
+      en: "Visit the home and ask why THR was not collected; fix the next THR date; link with a buddy mother"
+    owner: aww
+    with: null
+    due_days: 3
+    followup_days: 14
+    source: [sambhav]
+
+  - id: R-RISE-ILL
+    class: rising
+    priority: 41
+    driver: illness
+    when: "rising and diarrhoea or ARI reported in the last 14 days"
+    text:
+      hi: "ASHA से ORS-ज़िंक दिलवाएँ; 14 दिन में दोबारा वज़न"
+      en: "Get ORS-zinc through the ASHA; re-weigh in 14 days"
+    owner: aww
+    with: ASHA
+    due_days: 2
+    followup_days: 14
+    source: [who2023]
+
+  - id: R-RISE-FLAT
+    class: rising
+    priority: 42
+    driver: flat
+    when: "rising and no weight gain for 2 months or more"
+    text:
+      hi: "देखभाल करने वाले को आहार परामर्श दें; 14 दिन में दोबारा वज़न"
+      en: "Give feeding counselling to the caregiver; re-weigh in 14 days"
+    owner: aww
+    with: null
+    due_days: 7
+    followup_days: 14
+    source: [gm, sambhav]
+
+  - id: R-RISE-ATT
+    class: rising
+    priority: 43
+    driver: attendance
+    when: "rising (or attendance signal) and hot-cooked-meal attendance drop, age 3-6 years"
+    text:
+      hi: "परिवार से हाल पूछें (बीमारी/पलायन)"
+      en: "Ask the family how things are (illness/migration)"
+    owner: aww
+    with: null
+    due_days: 3
+    followup_days: 14
+    source: [sambhav]
+
+  - id: R-RISE-GEN
+    class: rising
+    priority: 49
+    when: "rising, no specific driver"
+    text:
+      hi: "घर जाएँ; 14 दिन में दोबारा वज़न"
+      en: "Visit the home; re-weigh in 14 days"
+    owner: aww
+    with: null
+    due_days: 7
+    followup_days: 14
+    source: [sambhav]
+
+  - id: R-OK
+    class: routine
+    priority: 90
+    virtual: true          # never stored; shown on the child card
+    when: "on track"
+    text:
+      hi: "मासिक वृद्धि निगरानी"
+      en: "Monthly growth monitoring"
+    owner: aww
+    with: null
+    due_days: 30
+    source: [gm]
+
+  - id: R-FU
+    class: followup
+    priority: 80
+    when: "follow-up after a completed action"
+    text:
+      hi: "दोबारा वज़न लें और हाल पूछें"
+      en: "Re-weigh and check in"
+    owner: aww
+    with: null
+    due_days: 0           # due date comes from the parent rule's followup_days
+    source: [sambhav]
+
+followup:
+  reschedule_days: 2          # a missed (not done) action is re-scheduled this many days later
+  misses_to_escalate: 2       # -> Mukhya Sevika
+  escalate_missed_to: [supervisor]
+  not_done_reasons:
+    away: {hi: "परिवार बाहर", en: "Family away"}
+    sick: {hi: "बच्चा बीमार", en: "Child sick"}
+    refused: {hi: "मना किया", en: "Refused"}
+    other: {hi: "अन्य", en: "Other"}
+
+escalation_kinds:
+  MISSED_TWICE: {hi: "दो बार काम नहीं हो पाया", en: "Missed twice"}
+  MAM_NO_GAIN: {hi: "MAM: 2 चक्र में वज़न नहीं बढ़ा", en: "MAM: no gain in 2 cycles"}
+  SAM_REFERRAL_48H: {hi: "SAM रेफ़रल 48 घंटे से लंबित", en: "SAM referral pending > 48 h"}

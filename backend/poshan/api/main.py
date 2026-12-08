@@ -1,31 +1,87 @@
-"""FastAPI application factory."""
+"""FastAPI application factory.
+
+Startup creates the tables and seeds the demo database from committed artifacts (idempotent: skipped
+when the seed bundle, identity key and schema are unchanged), then warms the risk model.
+"""
 
 from __future__ import annotations
 
+import sys
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from poshan import __version__
 from poshan.core import metrics
 from poshan.core.config import get_settings
-from poshan.core.logging import configure_logging, get_logger, request_id_var
+from poshan.core.lean import heavy_modules_loaded, import_lightgbm
+from poshan.core.logging import configure_logging, get_logger, log_event, request_id_var
+
+import_lightgbm()  # before anything else can pull in pandas / scikit-learn through LightGBM
 
 log = get_logger("poshan.api")
+API_PREFIX = "/api/v1"
+_started: dict[str, Any] = {}
+
+
+def rss_mb() -> float | None:
+    try:
+        import psutil
+
+        return round(psutil.Process().memory_info().rss / 2**20, 1)
+    except Exception:  # pragma: no cover - psutil missing
+        return None
+
+
+def peak_rss_mb() -> float | None:
+    try:
+        import psutil
+
+        if sys.platform == "win32":
+            return round(psutil.Process().memory_info().peak_wset / 2**20, 1)
+        import resource
+
+        return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)  # Linux reports KiB
+    except Exception:  # pragma: no cover
+        return None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    import anyio.to_thread
+
+    from poshan.core.seed import ensure_seeded
+    from poshan.risk.model import get_model
+
+    # Bound concurrent sync handlers (Starlette's default is 40): keeps peak memory well under 512 MB
+    # and matches the database pool size.
+    anyio.to_thread.current_default_thread_limiter().total_tokens = get_settings().api_threads
+    t0 = time.perf_counter()
+    reseeded = ensure_seeded()
+    model = get_model()
+    _started.update(seconds=round(time.perf_counter() - t0, 2), reseeded=reseeded, model_version=model.version)
+    log_event(log, "startup", **_started, rss_mb=rss_mb())
+    yield
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
+    if settings.app_env == "prod" and "change-me" in settings.jwt_secret:
+        log.warning("JWT_SECRET is the default value: set a strong secret in production")
     app = FastAPI(
         title="Poshan Sajag API",
         version=__version__,
         description="Child nutrition early warning and follow-up co-pilot. Synthetic demo data.",
         docs_url="/docs",
         openapi_url="/openapi.json",
+        lifespan=lifespan,
     )
     app.add_middleware(
         CORSMiddleware,
@@ -38,6 +94,9 @@ def create_app() -> FastAPI:
     @app.middleware("http")
     async def request_context(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:12]
+        length = request.headers.get("content-length")
+        if length and length.isdigit() and int(length) > settings.max_request_bytes:
+            return JSONResponse({"detail": "request too large"}, status_code=413, headers={"x-request-id": rid})
         token = request_id_var.set(rid)
         start = time.perf_counter()
         try:
@@ -56,6 +115,45 @@ def create_app() -> FastAPI:
         """Liveness probe. Does not touch the database."""
         return {"status": "ok", "version": __version__}
 
+    @app.get("/ready", tags=["ops"])
+    @app.get(f"{API_PREFIX}/ready", tags=["ops"], include_in_schema=False)
+    def ready() -> JSONResponse:
+        """Readiness: database reachable, seeded, model loaded."""
+        from sqlalchemy import text
+
+        from poshan.core.db import session_factory
+        from poshan.core.seed import seeded_at
+
+        try:
+            with session_factory()() as db:
+                db.execute(text("SELECT 1"))
+                seeded = seeded_at(db)
+        except Exception as e:  # pragma: no cover - depends on the database
+            return JSONResponse({"ready": False, "error": type(e).__name__}, status_code=503)
+        ok = seeded is not None and bool(_started.get("model_version"))
+        return JSONResponse({"ready": ok, "seeded_at": seeded, **_started}, status_code=200 if ok else 503)
+
+    @app.get("/metrics", tags=["ops"])
+    @app.get(f"{API_PREFIX}/metrics", tags=["ops"], include_in_schema=False)
+    async def get_metrics() -> dict[str, Any]:
+        """Request counts, p50/p95 latency, model version, provider fallbacks, memory, pool and threads."""
+        import anyio.to_thread
+
+        from poshan.core.db import get_engine
+
+        lim = anyio.to_thread.current_default_thread_limiter()
+        pool = get_engine().pool
+        return {**metrics.snapshot(), "model_version": _started.get("model_version"),
+                "startup_seconds": _started.get("seconds"), "rss_mb": rss_mb(), "peak_rss_mb": peak_rss_mb(),
+                "heavy_modules_loaded": heavy_modules_loaded(),
+                "threads": {"limit": lim.total_tokens, "busy": lim.borrowed_tokens},
+                "db_pool": {"checked_out": getattr(pool, "checkedout", lambda: None)(),
+                            "size": getattr(pool, "size", lambda: None)()}}
+
+    from poshan.api.routers import admin, auth, evidence, supervisor, worker
+
+    for r in (auth.router, worker.router, supervisor.router, admin.router, evidence.router):
+        app.include_router(r, prefix=API_PREFIX)
     return app
 
 

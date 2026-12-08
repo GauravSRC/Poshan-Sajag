@@ -81,7 +81,7 @@ def run() -> dict[str, Any]:
                  "Retraining is triggered by sustained drift in non-seasonal inputs or a drop in calibration on "
                  "newly labelled weeks."),
     }
-    (s.artifacts_dir / "evidence" / "drift.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    (s.artifacts_dir / "evidence" / "drift.json").write_text(json.dumps(report, indent=1), encoding="utf-8", newline="\n")
     print("drift:", [(r["feature"], r["psi"], r["status"]) for r in rows[:8]], "attention:", flagged)
     return report
 

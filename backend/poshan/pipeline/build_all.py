@@ -32,6 +32,7 @@ STAGES: list[tuple[str, str, str]] = [
     ("backtest", "poshan.impact.backtest", "main"),
     ("card", "poshan.risk.model_card", "main"),
     ("export_js", "poshan.risk.export_js", "main"),
+    ("seed", "poshan.pipeline.export_seed", "main"),   # runtime seed bundle for the API
 ]
 
 

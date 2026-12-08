@@ -142,6 +142,9 @@ def run() -> dict[str, Any]:
     out = s.artifacts_dir / "model"
     out.mkdir(parents=True, exist_ok=True)
     booster.save_model(str(out / "lgbm.txt"))
+    # LightGBM writes platform line endings; keep the committed artifact byte-identical across OSes
+    model_txt = out / "lgbm.txt"
+    model_txt.write_bytes(model_txt.read_bytes().replace(b"\r\n", b"\n"))
     meta = {
         "version": model_version(s.demo_today),
         "trained_on": "synthetic block (see docs/DATA.md)",
@@ -159,7 +162,7 @@ def run() -> dict[str, Any]:
         "horizon_days": 60,
         "excluded_from_inputs": ["sex", "social_group"],
     }
-    (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8", newline="\n")
     # B1 is only needed for evaluation; keep it in the pipeline cache, not in shipped artifacts.
     import pickle
 

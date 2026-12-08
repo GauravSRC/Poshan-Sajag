@@ -24,7 +24,7 @@ def _pct(v: float | None) -> str:
 
 
 def _limitations(ev: dict[str, Any], fair: dict[str, Any]) -> list[str]:
-    out = ["All metrics are measured on synthetic data generated with assumed mechanisms (missed rations, "
+    out = ["All metrics are measured on synthetic data simulated from assumed mechanisms (missed rations, "
            "illness, lean season, migration); they validate the pipeline, not real-world performance."]
     d = ev["event_metrics"]["ci95_bootstrap_awcs"].get("B2_minus_B1.pct_flagged_ge30d")
     if d and d[0] <= 0:
@@ -199,7 +199,7 @@ def run() -> dict[str, Any]:
     s = get_settings()
     card = build()
     (s.artifacts_dir / "evidence" / "model_card.json").write_text(json.dumps(card, indent=1, ensure_ascii=False),
-                                                                  encoding="utf-8")
+                                                                  encoding="utf-8", newline="\n")
     DOCS.mkdir(exist_ok=True)
     (DOCS / "MODEL_CARD.md").write_text(to_markdown(card), encoding="utf-8", newline="\n")
     print("model card written:", DOCS / "MODEL_CARD.md")

@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     app_env: str = "dev"
     demo_today: date = date(2026, 12, 8)
     database_url: str = "sqlite:///./poshan.db"
-    jwt_secret: str = "change-me"
+    jwt_secret: str = "dev-only-insecure-jwt-secret-change-me-in-production"
     jwt_ttl_hours: int = 12
     identity_enc_key: str = ""
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"
@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     bhashini_pipeline_id: str = "64392f96daac500b55c543cd"
 
     max_request_bytes: int = 2_000_000
+    api_threads: int = 8          # concurrent sync handlers; bounds memory on a 512 MB instance
     rate_limit_per_minute: int = 30
     artifacts_dir: Path = Field(default=ARTIFACTS_DIR)
 

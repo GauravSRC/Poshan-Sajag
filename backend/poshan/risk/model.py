@@ -30,8 +30,9 @@ class Score:
 
 class RiskModel:
     def __init__(self, model_dir: Path) -> None:
-        import lightgbm as lgb
+        from poshan.core.lean import import_lightgbm
 
+        lgb = import_lightgbm()
         self.meta: dict[str, Any] = json.loads((model_dir / "meta.json").read_text(encoding="utf-8"))
         self.features: list[str] = list(self.meta["features"])
         self.calibration: dict[str, Any] = self.meta["calibration"]

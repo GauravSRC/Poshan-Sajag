@@ -107,7 +107,7 @@ def run() -> dict[str, Any]:
             "extra_visits_per_awc_week": policy_b["list_visits_per_awc_week"],
         },
     }
-    (s.artifacts_dir / "evidence" / "backtest.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    (s.artifacts_dir / "evidence" / "backtest.json").write_text(json.dumps(report, indent=1), encoding="utf-8", newline="\n")
     print(json.dumps({"A": policy_a, "B": policy_b, "B1-list": growth_only, "ci": ci}, indent=1))
     return report
 

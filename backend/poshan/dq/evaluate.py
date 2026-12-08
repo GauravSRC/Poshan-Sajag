@@ -70,7 +70,7 @@ def main() -> dict[str, Any]:
     out = evaluate(s.artifacts_dir / "data", s.demo_today)
     path = s.artifacts_dir / "evidence" / "dq.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in out.items() if k != "centres"}, indent=1))
     return out
 

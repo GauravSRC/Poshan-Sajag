@@ -280,8 +280,8 @@
    "psi": 0.0,
    "status": "stable",
    "seasonal": false,
-   "ref_mean": 0.093,
-   "cur_mean": 0.121,
+   "ref_mean": 0.084,
+   "cur_mean": 0.106,
    "ref_missing": 0.0,
    "cur_missing": 0.0
   }

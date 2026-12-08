@@ -77,3 +77,11 @@ def test_screen_marks_superseded_remeasure() -> None:
     rs = [Reading(date(2026, 10, 8), 8.1, 69.0), Reading(date(2026, 11, 9), 84.0, 70.0), Reading(date(2026, 11, 10), 8.4, 70.1)]
     out = screen("M", DOB, rs, TODAY)
     assert [s.valid for s in out] == [True, False, True]
+
+
+def test_normal_infant_growth_is_not_a_jump() -> None:
+    # a 1-month-old gaining ~0.9 kg in a month is normal (+20%), not a data-quality problem
+    dob = date(2026, 10, 1)
+    hist = [PriorReading(date(2026, 11, 2), 4.4, 54.5)]
+    r = check("F", dob, Reading(date(2026, 12, 3), 5.3, 57.5), hist, date(2026, 12, 8))
+    assert "DQ_WEIGHT_JUMP" not in r.codes

@@ -122,9 +122,9 @@ def run() -> dict[str, Any]:
 
     out = FRONTEND_LIB / "riskjs"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "model.json").write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
+    (out / "model.json").write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8", newline="\n")
     (out / "fixtures.json").write_text(json.dumps({"version": meta["version"], "features": features,
-                                                   "rows": fixtures}, separators=(",", ":")), encoding="utf-8")
+                                                   "rows": fixtures}, separators=(",", ":")), encoding="utf-8", newline="\n")
     (FRONTEND_LIB / "rules").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(RULES_PATH, FRONTEND_LIB / "rules" / "rules.json")
     size = (out / "model.json").stat().st_size
