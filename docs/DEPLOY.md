@@ -6,13 +6,14 @@
 
 | Key | Value |
 |---|---|
-| `APP_ENV` | `prod` |
+| `APP_ENV` | `demo` (see Modes below; `prod` or `production` will refuse the demo settings) |
 | `DEMO_TODAY` | `2026-12-08` |
 | `IDENTITY_ENC_KEY` | output of `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` |
 | `DATABASE_URL` | leave empty at first (SQLite, reset on every restart), or a Postgres URL (step 4) |
 | `ALLOWED_ORIGINS` | the Vercel URL from step 2 (set it afterwards) |
 | `LLM_PROVIDER` | `none`, `anthropic` or `openai_compat`, with the matching key |
-| `VOICE_PROVIDER_ORDER` | `sarvam,bhashini,browser`; add keys if you have them |
+| `VOICE_PROVIDER_ORDER` | `gnani,sarvam,browser,mock` |
+| `GNANI_API_KEY`, `SARVAM_API_KEY` | optional; see [INTEGRATIONS](INTEGRATIONS.md) |
 
 `JWT_SECRET` is generated. Blank values fall back to the built-in defaults.
 3. **Apply**, wait for the build, open `https://<api>.onrender.com/ready` and check `"ready": true`.
@@ -29,12 +30,33 @@ Back in Render set `ALLOWED_ORIGINS` = `https://<app>.vercel.app` (exact origin,
 ## 4. Postgres (optional)
 Create a database on Neon or Render, copy its connection string into `DATABASE_URL` (`postgres://` forms are accepted).
 Tables are created and seeded on startup.
+For a pooled connection string (host containing `-pooler`) prepared statements are turned off automatically;
+otherwise set `DB_DISABLE_PREPARED=true` if your pooler needs it. This has not been tried against a live pooler.
 
 ## 5. Check
 ```
 python scripts/smoke_test.py https://<api>.onrender.com
 ```
 Then open the web app, log in once as `aww-07` while online (this caches data for offline use), and put the live URLs in the README.
+
+## Modes
+| `APP_ENV` | Behaviour |
+|---|---|
+| `dev`, `demo` | Demo sign-in, data reset and failure switches are available while `DEMO_MODE=true` |
+| `production` | The API will not start unless `JWT_SECRET` is at least 32 random bytes, `IDENTITY_ENC_KEY` is set, `DEMO_MODE=false`, `ALLOWED_ORIGINS` has no `*` or localhost, and any LLM provider is confirmed with `ALLOW_EXTERNAL_LLM=true` |
+
+Production mode has no sign-in method yet, because the demo sign-in is switched off there. Use `demo` for the
+hosted demonstration.
+
+## Voice on a phone from your laptop
+Browsers allow the microphone only on `https` or `localhost`. With the API running:
+
+```powershell
+cd frontend; $env:DEV_HTTPS = "1"; npm run dev
+```
+
+Open `https://<laptop-ip>:5173` on a phone on the same network and accept the self-signed certificate warning
+once. Use this only on a network you trust.
 
 ## Demo day
 The free plan sleeps when idle. Open `/ready` and the app 10 minutes before, or switch `plan` to `starter`.

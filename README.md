@@ -32,7 +32,8 @@ Needs Python 3.12 and Node 20+.
 ```
 
 Open http://localhost:5173, pick a role, PIN `1234`. No API keys are needed: voice falls back to the
-phone's speech engine and the assistant answers from fixed templates.
+phone's speech engine and the assistant answers from fixed templates. Optional providers and their keys are
+listed in [INTEGRATIONS](docs/INTEGRATIONS.md).
 
 ## How it maps to the six judging criteria
 
@@ -82,7 +83,9 @@ Source schemas are assumed, pending official data dictionaries.
 
 WHO 2023 safety rules run before the model · the model never gates a ration, meal or referral · it abstains on
 thin or stale data · live kill switches · identity encrypted and removed before any LLM call · every child read
-and write audited.
+and write audited in a tamper-evident log · [integrity signals](docs/INTEGRITY.md) for supervisors.
+
+What does not work yet: [known limitations](docs/KNOWN_LIMITATIONS.md) and [roadmap](docs/ROADMAP.md).
 
 ## Repository layout
 

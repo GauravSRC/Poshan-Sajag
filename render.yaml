@@ -14,8 +14,11 @@ services:
         value: "3.12.12"
       - key: JWT_SECRET
         generateValue: true
+      # the synthetic demo; "production" refuses demo settings (docs/DEPLOY.md)
       - key: APP_ENV
-        sync: false
+        value: demo
+      - key: DEMO_MODE
+        value: "true"
       - key: DEMO_TODAY
         sync: false
       - key: DATABASE_URL
@@ -35,6 +38,8 @@ services:
       - key: OPENAI_COMPAT_MODEL
         sync: false
       - key: VOICE_PROVIDER_ORDER
+        sync: false
+      - key: GNANI_API_KEY
         sync: false
       - key: SARVAM_API_KEY
         sync: false

@@ -19,6 +19,17 @@ Say first: "Everything you see is synthetic data."
 
 The round play button runs the same cases as a guided tour.
 
+## Optional: voice (about 1 minute)
+| Click | Say or show |
+|---|---|
+| `सुनीता` → **आरव** → **🎙 बोलकर पूछें** | Ask "आरव का वज़न क्यों रुका है", correct the text if needed, send; the answer is read aloud |
+| **आरव** → measure → microphone | Say "आरव का वज़न आठ किलो एक सौ ग्राम"; nothing is saved until ✓ and then save |
+| `फ़रीदा` (Sector 4) → `/sector/integrity` → AWC-12 | "A reason to check, not an accusation." |
+| Admin → Responsible AI → **Verify audit chain**, then switch a service off | The fallback takes over |
+
+Test the microphone on the demo device beforehand. On a phone connected to a laptop, see
+[DEPLOY](DEPLOY.md#voice-on-a-phone-from-your-laptop).
+
 ## If something fails
 | Failure | Do this |
 |---|---|
@@ -26,4 +37,5 @@ The round play button runs the same cases as a guided tour.
 | Cloud API asleep | Wait about a minute on `/ready`; meanwhile show screenshots in `docs/screenshots/` |
 | Speech provider fails or noisy room | Type the sentence in the box under the microphone button |
 | LLM fails | The assistant falls back to template answers on its own |
+| Microphone button says it needs a secure address | Open the `https` address, or type |
 | Data already changed | Reset demo data |

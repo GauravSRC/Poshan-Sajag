@@ -68,7 +68,7 @@ export function VoiceInput({ label, field, online, serverConfigured, disabled, t
 
   return (
     <div className="space-y-2">
-      <Button variant="accent" className="w-full text-lg" icon="mic" disabled={disabled || phase !== null} onClick={() => void start()} data-testid={testId}>
+      <Button variant="accent" className="w-full text-lg" icon={label.startsWith("🎙") ? undefined : "mic"} disabled={disabled || phase !== null} onClick={() => void start()} data-testid={testId}>
         {label}
       </Button>
       {phase?.phase === "permission" && <p className="text-sm text-slate-600" role="status">माइक की अनुमति दें · Allow the microphone</p>}

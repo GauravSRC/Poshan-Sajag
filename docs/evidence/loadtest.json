@@ -10,57 +10,57 @@
  },
  "total": {
   "name": "Aggregated",
-  "requests": 1851,
+  "requests": 1944,
   "failures": 0,
-  "p50_ms": 260.0,
-  "p95_ms": 6900.0,
-  "rps": 18.01
+  "p50_ms": 54.0,
+  "p95_ms": 5900.0,
+  "rps": 22.03
  },
  "endpoints": [
   {
    "name": "child card",
-   "requests": 570,
+   "requests": 617,
    "failures": 0,
-   "p50_ms": 80.0,
-   "p95_ms": 6800.0,
-   "rps": 5.55
+   "p50_ms": 35.0,
+   "p95_ms": 3700.0,
+   "rps": 6.99
   },
   {
    "name": "login",
    "requests": 200,
    "failures": 0,
-   "p50_ms": 4500.0,
-   "p95_ms": 5800.0,
-   "rps": 1.95
+   "p50_ms": 3700.0,
+   "p95_ms": 5500.0,
+   "rps": 2.27
   },
   {
    "name": "measurement",
-   "requests": 124,
+   "requests": 176,
    "failures": 0,
-   "p50_ms": 160.0,
-   "p95_ms": 7600.0,
-   "rps": 1.21
+   "p50_ms": 48.0,
+   "p95_ms": 4600.0,
+   "rps": 1.99
   },
   {
    "name": "roster",
    "requests": 200,
    "failures": 0,
-   "p50_ms": 6300.0,
-   "p95_ms": 6800.0,
-   "rps": 1.95
+   "p50_ms": 5900.0,
+   "p95_ms": 6600.0,
+   "rps": 2.27
   },
   {
    "name": "today",
-   "requests": 757,
+   "requests": 751,
    "failures": 0,
-   "p50_ms": 110.0,
-   "p95_ms": 17000.0,
-   "rps": 7.36
+   "p50_ms": 43.0,
+   "p95_ms": 3800.0,
+   "rps": 8.51
   }
  ],
  "server_after": {
-  "rss_mb": 197.1,
-  "peak_rss_mb": 212.2
+  "rss_mb": 202.5,
+  "peak_rss_mb": 218.1
  },
  "capacity_estimate": {
   "awcs": 189373,
@@ -69,10 +69,10 @@
    "peak_window_hours": 3,
    "peak_factor": 2.0,
    "target_utilisation": 0.5,
-   "rps_per_instance": 18.01,
+   "rps_per_instance": 22.03,
    "caveat": "rps_per_instance is the throughput observed at this load, not a saturation limit; production would use Postgres and several processes"
   },
   "peak_requests_per_second": 2104,
-  "instances": 234
+  "instances": 192
  }
 }
