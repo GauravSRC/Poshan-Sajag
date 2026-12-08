@@ -150,9 +150,10 @@ def create_app() -> FastAPI:
                 "db_pool": {"checked_out": getattr(pool, "checkedout", lambda: None)(),
                             "size": getattr(pool, "size", lambda: None)()}}
 
-    from poshan.api.routers import admin, auth, evidence, supervisor, worker
+    from poshan.api.routers import admin, assistant, auth, evidence, supervisor, voice, worker
 
-    for r in (auth.router, worker.router, supervisor.router, admin.router, evidence.router):
+    for r in (auth.router, worker.router, supervisor.router, admin.router, evidence.router, voice.router,
+              assistant.router):
         app.include_router(r, prefix=API_PREFIX)
     return app
 

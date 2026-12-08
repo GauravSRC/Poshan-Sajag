@@ -307,7 +307,7 @@ def test_linkage_review_decision(client) -> None:
 
 
 def test_evidence_endpoints_are_public_and_synthetic(client) -> None:
-    for p in ("model/card", "model/fairness", "model/drift", "impact/backtest"):
+    for p in ("model/card", "model/fairness", "model/drift", "impact/backtest", "assistant/guardrails"):
         r = client.get(f"{V1}/{p}")
         assert r.status_code == 200 and r.json().get("synthetic") is True
 

@@ -80,3 +80,19 @@ class LinkDecision(BaseModel):
 class FlagsIn(BaseModel):
     ai_ranking: bool | None = None
     llm_assistant: bool | None = None
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    kind: Literal["why", "what", "free"] = "free"
+    child_id: str | None = Field(default=None, max_length=32)
+    note: str | None = Field(default=None, max_length=500)
+
+
+class TTSIn(BaseModel):
+    text: str = Field(min_length=1, max_length=400)
+
+
+class ParseIn(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+    field: Literal["weight", "height", "muac"] | None = None

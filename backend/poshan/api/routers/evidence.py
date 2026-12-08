@@ -55,3 +55,9 @@ def dq_summary() -> dict[str, Any]:
 @router.get("/linkage/summary")
 def linkage_summary() -> dict[str, Any]:
     return _evidence("linkage")
+
+
+@router.get("/assistant/guardrails")
+def guardrails() -> dict[str, Any]:
+    """Assistant guardrail eval (eval_set.yaml) with template, grounded, adversarial and failing mock LLMs."""
+    return _evidence("guardrails")
