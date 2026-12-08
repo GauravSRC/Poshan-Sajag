@@ -1,12 +1,14 @@
 // Role picker with seeded demo users, PIN 1234, privacy notice + consent, "Demo environment · synthetic data".
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button, Card, ErrorBox, Icon, Spinner } from "../../components/ui";
 import { api, isOfflineError } from "../../lib/api/client";
 import type { User } from "../../lib/api/types";
 import { useI18n } from "../../lib/i18n/i18n";
 import { HOME, login, useSession } from "../../lib/session";
+
+const NOTICE_VERSION = "2026-12-v1";
 
 export function Login() {
   const { t, lang, setLang, pick } = useI18n();
@@ -29,6 +31,7 @@ export function Login() {
     try {
       localStorage.setItem("ps.consent", "1");
       const s = await login(picked.id, pin);
+      void api.consent(NOTICE_VERSION).catch(() => undefined);
       nav(from ?? HOME[s.user.role], { replace: true });
     } catch (e) {
       setErr(isOfflineError(e) ? t("login.offline") : t("login.error"));
@@ -98,6 +101,11 @@ export function Login() {
             </Button>
           </Card>
         )}
+        <nav className="flex flex-wrap justify-center gap-3 pt-2 text-sm" aria-label="evidence">
+          {[["/evidence", "साक्ष्य", "Evidence"], ["/impact", "असर", "Impact"], ["/responsible-ai", "ज़िम्मेदार AI", "Responsible AI"], ["/architecture", "ढाँचा", "Architecture"]].map(([to, hi, en]) => (
+            <Link key={to} to={to!} className="tap flex items-center text-navy underline">{pick(hi, en)}</Link>
+          ))}
+        </nav>
       </main>
     </div>
   );

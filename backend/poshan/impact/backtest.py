@@ -90,6 +90,17 @@ def run() -> dict[str, Any]:
     ci = {k: [round(float(np.percentile(v, 2.5)), 3), round(float(np.percentile(v, 97.5)), 3)]
           for k, v in stats.items()}
 
+    by_capacity = []
+    for k in range(1, 11):
+        lead = lead_times(scope, flags(scope, "p2", k=k), events)
+        sm = summarize(lead)
+        by_capacity.append({"k": k, "pct_flagged_before_onset": sm["pct_flagged_before_onset"],
+                            "pct_flagged_ge30d": sm["pct_flagged_ge30d"], "median_lead_days": sm["median_lead_days"]})
+    days = (s.demo_today - start).days
+    incidence = {"onsets": len(events), "children": int(scope["child_id"].nunique()), "days": days,
+                 "per_1000_children_per_year": round(len(events) / scope["child_id"].nunique() * 1000 * 365 / days, 1),
+                 "note": "synthetic block, post-monsoon window annualised; not a real-world incidence"}
+
     report = {
         "synthetic": True,
         "note": "Replay on synthetic data; validates the method, not a measured field effect.",
@@ -100,6 +111,8 @@ def run() -> dict[str, Any]:
         "policy_a_today": policy_a,
         "policy_b_poshan_sajag": {**policy_b, "ci95_bootstrap_awcs": ci},
         "ablation_growth_only_list": growth_only,
+        "by_capacity": by_capacity,
+        "incidence": incidence,
         "headline": {
             "onsets_flagged_before_onset": f"{policy_b['pct_flagged_before_onset'] * 100:.0f}% vs 0% today",
             "onsets_flagged_30_days_early": f"{policy_b['pct_flagged_ge30d'] * 100:.0f}% vs 0% today",

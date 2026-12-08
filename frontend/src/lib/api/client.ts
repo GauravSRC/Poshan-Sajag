@@ -5,7 +5,7 @@ import type {
   MeasurementResult, ParsedNumber, SectorDashboard, SyncResult, TodayList, User, VoiceStatus, EscalationView,
 } from "./types";
 
-const BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") ?? "";
+const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 export const API = `${BASE}/api/v1`;
 const SESSION_KEY = "ps.session";
 
@@ -85,6 +85,7 @@ export const api = {
   parse: (text: string, field: string) => post<{ parsed: ParsedNumber }>("/voice/parse", { text, field }),
   tts: (text: string) => post<Blob | { use_browser: boolean }>("/voice/tts", { text }),
   ask: (body: { question: string; kind: "why" | "what" | "free"; child_id?: string; note?: string }) => post<AskResult>("/assistant/ask", body),
+  consent: (notice_version: string) => post<{ recorded: boolean }>("/consent", { notice_version }),
   metrics: () => req<Record<string, unknown>>("/metrics"),
   evidence: <T = Record<string, unknown>>(path: string) => req<T>(`/${path}`),
 };

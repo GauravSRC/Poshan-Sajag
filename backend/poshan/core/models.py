@@ -206,3 +206,13 @@ class Consent(Base):
     user_id: Mapped[str] = mapped_column(String(32), index=True)
     notice_version: Mapped[str] = mapped_column(String(16))
     accepted_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class ImportRow(Base):
+    """Staged integration rows, keyed by their natural key (idempotent re-import)."""
+
+    __tablename__ = "import_rows"
+    source: Mapped[str] = mapped_column(String(24), primary_key=True)
+    key: Mapped[str] = mapped_column(String(160), primary_key=True)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime)

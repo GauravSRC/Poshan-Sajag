@@ -96,3 +96,7 @@ class TTSIn(BaseModel):
 class ParseIn(BaseModel):
     text: str = Field(min_length=1, max_length=300)
     field: Literal["weight", "height", "muac"] | None = None
+
+
+class ConsentIn(BaseModel):
+    notice_version: str = Field(min_length=1, max_length=16)

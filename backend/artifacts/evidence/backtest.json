@@ -61,6 +61,75 @@
   "share_of_list_visits_reaching_a_future_case": 0.33,
   "list_visits_per_future_case": 3.03
  },
+ "by_capacity": [
+  {
+   "k": 1,
+   "pct_flagged_before_onset": 0.245,
+   "pct_flagged_ge30d": 0.1126,
+   "median_lead_days": 0.0
+  },
+  {
+   "k": 2,
+   "pct_flagged_before_onset": 0.4371,
+   "pct_flagged_ge30d": 0.2119,
+   "median_lead_days": 0.0
+  },
+  {
+   "k": 3,
+   "pct_flagged_before_onset": 0.5497,
+   "pct_flagged_ge30d": 0.3046,
+   "median_lead_days": 12.0
+  },
+  {
+   "k": 4,
+   "pct_flagged_before_onset": 0.6887,
+   "pct_flagged_ge30d": 0.3709,
+   "median_lead_days": 26.0
+  },
+  {
+   "k": 5,
+   "pct_flagged_before_onset": 0.7682,
+   "pct_flagged_ge30d": 0.4172,
+   "median_lead_days": 28.0
+  },
+  {
+   "k": 6,
+   "pct_flagged_before_onset": 0.8212,
+   "pct_flagged_ge30d": 0.4768,
+   "median_lead_days": 29.0
+  },
+  {
+   "k": 7,
+   "pct_flagged_before_onset": 0.8477,
+   "pct_flagged_ge30d": 0.5232,
+   "median_lead_days": 30.0
+  },
+  {
+   "k": 8,
+   "pct_flagged_before_onset": 0.8609,
+   "pct_flagged_ge30d": 0.543,
+   "median_lead_days": 31.0
+  },
+  {
+   "k": 9,
+   "pct_flagged_before_onset": 0.8808,
+   "pct_flagged_ge30d": 0.5629,
+   "median_lead_days": 37.0
+  },
+  {
+   "k": 10,
+   "pct_flagged_before_onset": 0.8874,
+   "pct_flagged_ge30d": 0.5762,
+   "median_lead_days": 37.0
+  }
+ ],
+ "incidence": {
+  "onsets": 151,
+  "children": 952,
+  "days": 95,
+  "per_1000_children_per_year": 609.4,
+  "note": "synthetic block, post-monsoon window annualised; not a real-world incidence"
+ },
  "headline": {
   "onsets_flagged_before_onset": "77% vs 0% today",
   "onsets_flagged_30_days_early": "42% vs 0% today",

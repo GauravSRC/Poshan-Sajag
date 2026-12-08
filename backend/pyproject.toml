@@ -22,7 +22,7 @@ python_version = "3.12"
 ignore_missing_imports = true
 warn_unused_ignores = false
 check_untyped_defs = true
-files = ["poshan/core", "poshan/api", "poshan/growth", "poshan/dq", "poshan/features", "poshan/risk", "poshan/impact", "poshan/actions", "poshan/privacy", "poshan/voice", "poshan/assistant"]
+files = ["poshan/core", "poshan/api", "poshan/growth", "poshan/dq", "poshan/features", "poshan/risk", "poshan/impact", "poshan/actions", "poshan/privacy", "poshan/voice", "poshan/assistant", "poshan/integration"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

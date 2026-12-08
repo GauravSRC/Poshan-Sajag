@@ -1,0 +1,78 @@
+{
+ "synthetic": true,
+ "setup": {
+  "users": 200,
+  "seconds": 90,
+  "server": "1 uvicorn process, SQLite",
+  "load_generator": "same machine as the server",
+  "machine": "Windows AMD64, 12 logical CPUs",
+  "think_time_s": "5-15"
+ },
+ "total": {
+  "name": "Aggregated",
+  "requests": 1851,
+  "failures": 0,
+  "p50_ms": 260.0,
+  "p95_ms": 6900.0,
+  "rps": 18.01
+ },
+ "endpoints": [
+  {
+   "name": "child card",
+   "requests": 570,
+   "failures": 0,
+   "p50_ms": 80.0,
+   "p95_ms": 6800.0,
+   "rps": 5.55
+  },
+  {
+   "name": "login",
+   "requests": 200,
+   "failures": 0,
+   "p50_ms": 4500.0,
+   "p95_ms": 5800.0,
+   "rps": 1.95
+  },
+  {
+   "name": "measurement",
+   "requests": 124,
+   "failures": 0,
+   "p50_ms": 160.0,
+   "p95_ms": 7600.0,
+   "rps": 1.21
+  },
+  {
+   "name": "roster",
+   "requests": 200,
+   "failures": 0,
+   "p50_ms": 6300.0,
+   "p95_ms": 6800.0,
+   "rps": 1.95
+  },
+  {
+   "name": "today",
+   "requests": 757,
+   "failures": 0,
+   "p50_ms": 110.0,
+   "p95_ms": 17000.0,
+   "rps": 7.36
+  }
+ ],
+ "server_after": {
+  "rss_mb": 197.1,
+  "peak_rss_mb": 212.2
+ },
+ "capacity_estimate": {
+  "awcs": 189373,
+  "assumptions": {
+   "requests_per_awc_per_day": 60,
+   "peak_window_hours": 3,
+   "peak_factor": 2.0,
+   "target_utilisation": 0.5,
+   "rps_per_instance": 18.01,
+   "caveat": "rps_per_instance is the throughput observed at this load, not a saturation limit; production would use Postgres and several processes"
+  },
+  "peak_requests_per_second": 2104,
+  "instances": 234
+ }
+}

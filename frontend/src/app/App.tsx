@@ -24,6 +24,11 @@ const AwcDetail = lazy(() => import("../features/supervisor/AwcDetail"));
 const BlockDashboard = lazy(() => import("../features/cdpo/BlockDashboard"));
 const Equity = lazy(() => import("../features/cdpo/Equity"));
 const Handoffs = lazy(() => import("../features/supervisor/Handoffs"));
+const JudgeLayout = lazy(() => import("../features/judge/common"));
+const Evidence = lazy(() => import("../features/judge/Evidence"));
+const Impact = lazy(() => import("../features/judge/Impact"));
+const ResponsibleAI = lazy(() => import("../features/judge/ResponsibleAI"));
+const Architecture = lazy(() => import("../features/judge/Architecture"));
 
 const qc = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false, networkMode: "always" } },
@@ -70,6 +75,12 @@ export function App() {
               <Route path="/block" element={lazyPage(<BlockDashboard />)} />
               <Route path="/block/equity" element={lazyPage(<Equity />)} />
               <Route path="/handoffs" element={lazyPage(<Handoffs />)} />
+            </Route>
+            <Route element={lazyPage(<JudgeLayout />)}>
+              <Route path="/evidence" element={lazyPage(<Evidence />)} />
+              <Route path="/impact" element={lazyPage(<Impact />)} />
+              <Route path="/responsible-ai" element={lazyPage(<ResponsibleAI />)} />
+              <Route path="/architecture" element={lazyPage(<Architecture />)} />
             </Route>
             <Route path="*" element={<Home />} />
           </Routes>

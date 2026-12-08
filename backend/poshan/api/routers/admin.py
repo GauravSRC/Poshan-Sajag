@@ -13,8 +13,9 @@ from poshan.core import flags
 from poshan.core.audit import audit
 from poshan.core.clock import get_clock
 from poshan.core.db import get_db, reset_engine
-from poshan.core.models import AuditLog
-from poshan.core.schemas import FlagsIn
+from poshan.core.models import AuditLog, Consent
+from poshan.core.schemas import ConsentIn, FlagsIn
+from poshan.privacy import retention
 
 router = APIRouter(tags=["admin"])
 DB = Annotated[Session, Depends(get_db)]
@@ -84,3 +85,24 @@ def demo_reset(user: Principal = require("admin")) -> dict[str, Any]:
         audit(db, user.id, user.role, "reset", "demo", "all", "demo reset")
         db.commit()
         return {"reset": True, "seeded_at": seeded_at(db)}
+
+
+NOTICE_VERSION = "2026-12-v1"
+
+
+@router.post("/consent")
+def accept_notice(body: ConsentIn, user: CurrentUser, db: DB) -> dict[str, Any]:
+    """Record that this user accepted the in-app notice (versioned)."""
+    now = get_clock().now()
+    db.add(Consent(user_id=user.id, notice_version=body.notice_version, accepted_at=now))
+    audit(db, user.id, user.role, "create", "consent", user.id, "notice accepted", {"version": body.notice_version})
+    db.commit()
+    return {"recorded": True, "notice_version": body.notice_version, "current": body.notice_version == NOTICE_VERSION}
+
+
+@router.get("/privacy/retention")
+def retention_report(db: DB, user: Principal = require("admin", "cdpo")) -> dict[str, Any]:
+    """Dry run: what the retention job would purge."""
+    out = retention.run(db, apply=False)
+    db.rollback()
+    return out

@@ -1,0 +1,4 @@
+pt_id,awc_code,measured_on,weight_kg,height_cm,muac_mm,oedema
+PT-DEMO-001,07,2026-11-09,8.4,70.2,,false
+PT-DEMO-002,07,2026-11-09,9.1,74.0,132,false
+PT-DEMO-003,07,2026-11-09,82,73.0,,false

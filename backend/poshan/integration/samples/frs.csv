@@ -1,0 +1,3 @@
+frs_id,awc_code,event_date,kind,received
+FRS-DEMO-001,07,2026-12-02,thr,false
+FRS-DEMO-002,07,2026-12-02,hcm,true

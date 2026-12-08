@@ -8,9 +8,9 @@ import { logout, useSession } from "../lib/session";
 import type { Role } from "../lib/api/types";
 
 const LINKS: Record<Role, [string, string][]> = {
-  supervisor: [["/sector", "nav.dashboard"], ["/sector/escalations", "nav.escalations"], ["/sector/linkage", "nav.linkage"], ["/handoffs", "nav.handoffs"]],
-  cdpo: [["/block", "nav.block"], ["/block/equity", "nav.equity"], ["/sector/escalations", "nav.escalations"], ["/sector/linkage", "nav.linkage"]],
-  admin: [["/block", "nav.block"], ["/block/equity", "nav.equity"], ["/sector/escalations", "nav.escalations"]],
+  supervisor: [["/sector", "nav.dashboard"], ["/sector/escalations", "nav.escalations"], ["/sector/linkage", "nav.linkage"], ["/handoffs", "nav.handoffs"], ["/evidence", "nav.evidence"]],
+  cdpo: [["/block", "nav.block"], ["/block/equity", "nav.equity"], ["/sector/escalations", "nav.escalations"], ["/sector/linkage", "nav.linkage"], ["/evidence", "nav.evidence"]],
+  admin: [["/block", "nav.block"], ["/block/equity", "nav.equity"], ["/sector/escalations", "nav.escalations"], ["/evidence", "nav.evidence"]],
   anm: [["/handoffs", "nav.handoffs"]],
   aww: [],
 };
