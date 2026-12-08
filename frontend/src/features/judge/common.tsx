@@ -53,7 +53,7 @@ export function Section({ title, note, children }: { title: string; note?: strin
 
 export function Table({ head, rows, label }: { head: string[]; rows: ReactNode[][]; label: string }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${label} table`}>
       <table className="w-full text-sm" aria-label={label}>
         <thead className="text-left text-xs text-slate-600"><tr>{head.map((h, i) => <th key={i} className="p-1">{h}</th>)}</tr></thead>
         <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-slate-100">{r.map((c, j) => <td key={j} className="p-1 align-top">{c}</td>)}</tr>)}</tbody>

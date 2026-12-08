@@ -109,7 +109,7 @@ export function ChildCardPage() {
               {child.age_months !== undefined && t("child.age", { m: Math.floor(child.age_months) })} · {child.sex === "F" ? pick("बालिका", "girl") : pick("बालक", "boy")}
               {child.mother ? ` · ${pick("माँ", "mother")}: ${child.mother}` : ""}{child.village_hi ? ` · ${pick(child.village_hi, child.village)}` : ""}
             </p>
-            <p className="text-xs text-slate-500">{child.id} · {child.awc}</p>
+            <p className="text-xs text-slate-600">{child.id} · {child.awc}</p>
           </div>
           <TierBadge tier={a.tier} label={pick(a.tier_hi, a.tier_en)} />
         </div>
@@ -147,11 +147,13 @@ export function ChildCardPage() {
               </li>
             ))}
           </ul>
-          {sources.length > 0 && <p className="text-xs text-slate-500">{t("child.sources")}: {sources.join(" · ")}</p>}
+          {sources.length > 0 && <p className="text-xs text-slate-600">{t("child.sources")}: {sources.join(" · ")}</p>}
           <AskPanel childId={child.id} kind="why" initial={whyQ} />
         </Card>
       )}
       {panel === "what" && <Card><AskPanel childId={child.id} kind="what" initial={whatQ} /></Card>}
+      {/* with no panel open, the question box and its voice button are still on screen */}
+      {panel === null && <Card><AskPanel key={child.id} childId={child.id} kind="free" /></Card>}
 
       {card.action ? <ActionBox action={card.action} childId={child.id} /> : (
         <Card>
@@ -187,7 +189,7 @@ export function ChildCardPage() {
         <ol className="mt-2 space-y-1 text-sm">
           {card.timeline.slice(0, 60).map((e, i) => (
             <li key={i} className="flex gap-2 border-b border-slate-100 py-1">
-              <span className="w-20 shrink-0 text-slate-500">{e.date}</span>
+              <span className="w-20 shrink-0 text-slate-600">{e.date}</span>
               <span className="flex-1">{timelineText(e)}</span>
               <SourceChip label={e.source} />
             </li>

@@ -30,12 +30,13 @@ from poshan.core.config import get_settings
 from poshan.core.db import Base, get_engine, session_factory
 from poshan.core.logging import get_logger, log_event
 from poshan.core.models import AWC, Child, LinkReview, MeasurementRow, Meta, User
+from poshan.integrity import service as integrity
 from poshan.privacy.crypto import encrypt_json, key_fingerprint
 from poshan.risk.assess import assess
 from poshan.risk.model import get_model
 
 log = get_logger("poshan.seed")
-SCHEMA_VERSION = "5.1"
+SCHEMA_VERSION = "10.1"
 BLOCK = "BLK-01"
 DEMO_PIN = "1234"
 
@@ -176,6 +177,8 @@ def _seed(db: Session) -> dict[str, int]:
     if cards:
         db.execute(insert(LinkReview), cards)
     flags.ensure(db)
+    db.flush()
+    integrity.seed_demo(db, today)
 
     model = get_model()
     created_actions: list[tuple[Any, Any, Any]] = []

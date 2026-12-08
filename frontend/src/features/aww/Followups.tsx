@@ -12,7 +12,7 @@ function Section({ title, rows, tone }: { title: string; rows: FollowupRow[]; to
   return (
     <section>
       <h3 className={`mb-1 font-bold ${tone}`}>{title} ({rows.length})</h3>
-      {rows.length === 0 ? <p className="text-sm text-slate-500">{t("followups.none")}</p> : (
+      {rows.length === 0 ? <p className="text-sm text-slate-600">{t("followups.none")}</p> : (
         <ul className="space-y-2">
           {rows.map((r) => (
             <li key={r.action.id}>

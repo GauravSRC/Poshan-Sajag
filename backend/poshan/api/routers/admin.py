@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from poshan.api.routers.auth import require_demo
 from poshan.api.security import CurrentUser, Principal, require
 from poshan.core import flags
 from poshan.core.audit import audit
@@ -78,7 +79,10 @@ def demo_reset(user: Principal = require("admin")) -> dict[str, Any]:
     """Re-seed the demo database from the committed artifacts (all changes are discarded)."""
     from poshan.core.db import session_factory
     from poshan.core.seed import ensure_seeded, seeded_at
+    from poshan.providers import chaos
 
+    require_demo()
+    chaos.reset()
     reset_engine()
     ensure_seeded(force=True)
     with session_factory()() as db:

@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "note": "Detection of patterns planted in synthetic data; says nothing about real-world accuracy.",
+  "centres": 20,
+  "planted": {
+    "AWC-12": "rounded weights (generator) and ration records that do not match",
+    "AWC-18": "readings entered in one late-night burst, weeks after their dates"
+  },
+  "flagged_high": {
+    "AWC-12": [
+      "HEAPING",
+      "RATION"
+    ],
+    "AWC-18": [
+      "BACKDATED",
+      "BURST"
+    ]
+  },
+  "precision": 1.0,
+  "recall": 1.0
+}

@@ -145,7 +145,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
     <Card className="p-3">
       <p className="text-xs text-slate-600">{label}</p>
       <p className={`text-2xl font-bold ${c}`}>{value}</p>
-      {hint && <p className="text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="text-xs text-slate-600">{hint}</p>}
     </Card>
   );
 }

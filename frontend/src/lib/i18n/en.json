@@ -64,6 +64,8 @@
   "reason.other": "Other",
   "reason.pick": "Why could it not be done?",
   "reason.note": "Note (optional)",
+  "nav.integrity": "Integrity",
+  "settings.review": "Record review list",
   "measure.title": "Record a measurement",
   "measure.weight": "Weight (kg)",
   "measure.height": "Length/height (cm)",

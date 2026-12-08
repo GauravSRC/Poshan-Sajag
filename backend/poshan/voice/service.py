@@ -12,8 +12,9 @@ from typing import Any
 from poshan.core import metrics
 from poshan.core.config import get_settings
 from poshan.core.logging import get_logger, log_event
+from poshan.providers import registry
 from poshan.voice import numparse_hi, tts_cache
-from poshan.voice.providers.base import ASRProvider, ProviderError, TTSProvider
+from poshan.voice.providers.base import ASRProvider, TTSProvider
 from poshan.voice.wav import inspect
 
 log = get_logger("poshan.voice")
@@ -34,6 +35,10 @@ EXTRACT_SYSTEM = (
 
 
 def asr_provider(name: str, forced_mock: str | None = None) -> ASRProvider | None:
+    if name == "gnani":
+        from poshan.voice.providers.gnani import GnaniASR
+
+        return GnaniASR()
     if name == "sarvam":
         from poshan.voice.providers.sarvam import SarvamASR
 
@@ -50,6 +55,10 @@ def asr_provider(name: str, forced_mock: str | None = None) -> ASRProvider | Non
 
 
 def tts_provider(name: str) -> TTSProvider | None:
+    if name == "gnani":
+        from poshan.voice.providers.gnani import GnaniTTS
+
+        return GnaniTTS()
     if name == "sarvam":
         from poshan.voice.providers.sarvam import SarvamTTS
 
@@ -61,23 +70,29 @@ def tts_provider(name: str) -> TTSProvider | None:
     return None
 
 
+def _chain(factory: Any) -> list[tuple[str, Any]]:
+    """Server-side providers in order, up to "browser" (which is the device's job)."""
+    out: list[tuple[str, Any]] = []
+    for name in get_settings().voice_order:
+        if name == "browser":
+            break
+        p = factory(name)
+        if p is not None:
+            out.append((name, p))
+    return out
+
+
 def status() -> dict[str, Any]:
     """Which providers are configured, in order, and which one answered last (Demo status panel)."""
-    order = get_settings().voice_order
-    asr = []
-    for n in order:
-        p = asr_provider(n)
-        asr.append({"name": n, "configured": True if n == "browser" else bool(p and p.available()),
-                    "client_side": n == "browser"})
     from poshan.assistant.llm import get_provider
 
     llm = get_provider()
-    tts: list[dict[str, Any]] = []
-    for n in order:
-        tp = tts_provider(n)
-        if tp is not None:
-            tts.append({"name": n, "configured": tp.available(), "client_side": False})
-    tts.append({"name": "browser", "configured": True, "client_side": True})
+    asr: list[dict[str, Any]] = [{"name": n, "configured": p.available(), "client_side": False}
+                                 for n, p in _chain(asr_provider)]
+    tts: list[dict[str, Any]] = [{"name": n, "configured": p.available(), "client_side": False}
+                                 for n, p in _chain(tts_provider)]
+    for rows in (asr, tts):
+        rows.append({"name": "browser", "configured": True, "client_side": True})
     return {"asr_order": asr, "tts_order": tts,
             "llm": {"name": llm.name, "configured": llm.available()},
             "last": {"asr": metrics.last_provider("asr"), "tts": metrics.last_provider("tts"),
@@ -114,41 +129,22 @@ def llm_extract(text: str, field: str) -> numparse_hi.ParseResult | None:
 
 def transcribe(wav: bytes, field: str | None, forced_mock: str | None = None) -> dict[str, Any]:
     info = inspect(wav)  # raises WavError
-    tried: list[dict[str, Any]] = []
-    text: str | None = None
-    used: str | None = None
-    ms = 0.0
-    for name in get_settings().voice_order:
-        if name == "browser":
-            break
-        p = asr_provider(name, forced_mock)
-        if p is None:
-            continue
-        if not p.available():
-            tried.append({"provider": name, "skipped": "not_configured"})
-            continue
-        t0 = time.perf_counter()
-        try:
-            text = p.transcribe(wav)
-            ms = (time.perf_counter() - t0) * 1000
-            used = name
-            metrics.record_provider("asr", name, True, ms, any("error" in t for t in tried))
-            break
-        except ProviderError as e:
-            fail_ms = (time.perf_counter() - t0) * 1000
-            tried.append({"provider": name, "error": str(e), "ms": round(fail_ms)})
-            metrics.record_provider("asr", name, False, fail_ms, False)
-    if text is None:
-        # every server provider failed or none is configured: the client uses webkitSpeechRecognition
-        return {"text": None, "provider": None, "use_browser": True, "fallbacks": tried, "seconds": info.seconds,
-                "parsed": None}
+    cfg = get_settings()
+    res = registry.call_with_fallback(
+        "asr", _chain(lambda n: asr_provider(n, forced_mock)), lambda p: p.transcribe(wav),
+        budget_s=cfg.asr_budget_s, per_call_s=min(5.0, cfg.asr_budget_s), units=info.seconds)
+    if res.provider is None:
+        # every server provider failed or none is configured: the app falls back to on-device recognition
+        return {"text": None, "provider": None, "use_browser": True, "reason": res.reason, "fallbacks": res.tried,
+                "seconds": info.seconds, "parsed": None}
+    text = str(res.value)
     parsed = numparse_hi.parse(text, field)
     if not parsed.ok and parsed.reason != "out_of_range" and field:
         extracted = llm_extract(text, field)
         if extracted is not None:
             parsed = extracted
-    return {"text": text, "provider": used, "use_browser": False, "ms": round(ms), "fallbacks": tried,
-            "seconds": info.seconds, "parsed": parsed.as_dict()}
+    return {"text": text, "provider": res.provider, "use_browser": False, "reason": None, "ms": round(res.ms),
+            "fallbacks": res.tried, "seconds": info.seconds, "parsed": parsed.as_dict()}
 
 
 def parse_text(text: str, field: str | None) -> dict[str, Any]:
@@ -163,31 +159,18 @@ def parse_text(text: str, field: str | None) -> dict[str, Any]:
 
 def synthesize(text: str) -> tuple[bytes | None, dict[str, Any]]:
     """Return (wav bytes or None, meta). None means: use the browser's speechSynthesis."""
-    s = get_settings()
-    k = tts_cache.key(text, s.sarvam_tts_model, s.sarvam_tts_speaker)
+    cfg = get_settings()
+    k = tts_cache.key(text, f"{cfg.voice_provider_order}|{cfg.sarvam_tts_model}|{cfg.gnani_tts_model}",
+                      f"{cfg.sarvam_tts_speaker}|{cfg.gnani_tts_voice}")
     hit = tts_cache.get(k)
     if hit is not None:
         return hit, {"provider": "cache", "cache": "hit", "key": k}
-    tried: list[dict[str, Any]] = []
-    for name in s.voice_order:
-        if name == "browser":
-            break
-        p = tts_provider(name)
-        if p is None:
-            continue
-        if not p.available():
-            tried.append({"provider": name, "skipped": "not_configured"})
-            continue
-        t0 = time.perf_counter()
-        try:
-            audio = p.synthesize(text)
-        except ProviderError as e:
-            fail_ms = (time.perf_counter() - t0) * 1000
-            tried.append({"provider": name, "error": str(e)})
-            metrics.record_provider("tts", name, False, fail_ms, False)
-            continue
-        ms = (time.perf_counter() - t0) * 1000
-        metrics.record_provider("tts", name, True, ms, any("error" in t for t in tried))
-        tts_cache.put(k, audio)
-        return audio, {"provider": name, "cache": "miss", "key": k, "ms": round(ms), "fallbacks": tried}
-    return None, {"provider": "browser", "use_browser": True, "fallbacks": tried, "key": k}
+    res = registry.call_with_fallback(
+        "tts", _chain(tts_provider), lambda p: p.synthesize(text),
+        budget_s=cfg.tts_budget_s, per_call_s=min(5.0, cfg.tts_budget_s), units=len(text))
+    if res.provider is None:
+        return None, {"provider": "browser", "use_browser": True, "reason": res.reason, "fallbacks": res.tried,
+                      "key": k}
+    tts_cache.put(k, res.value)
+    return res.value, {"provider": res.provider, "cache": "miss", "key": k, "ms": round(res.ms),
+                       "fallbacks": res.tried}

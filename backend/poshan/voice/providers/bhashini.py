@@ -10,7 +10,13 @@ from typing import Any
 import httpx
 
 from poshan.core.config import get_settings
-from poshan.voice.providers.base import ProviderError, http_client, raise_for
+from poshan.voice.providers.base import (
+    EmptyResult,
+    ProviderError,
+    http_client,
+    raise_for,
+    transport_error,
+)
 
 CONFIG_URL = "https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline"
 CONFIG_TTL_S = 3600
@@ -31,7 +37,7 @@ def _pipeline_config() -> dict[str, Any]:
             r = c.post(CONFIG_URL, headers={"userID": s.bhashini_user_id, "ulcaApiKey": s.bhashini_ulca_api_key},
                        json=body)
     except httpx.HTTPError as e:
-        raise ProviderError(f"bhashini: {type(e).__name__}") from e
+        raise transport_error("bhashini", e) from e
     raise_for(r, "bhashini")
     j = r.json() or {}
     try:
@@ -68,7 +74,7 @@ class BhashiniASR:
             with http_client() as c:
                 r = c.post(cfg["url"], headers={cfg["key_name"]: cfg["key_value"]}, json=body)
         except httpx.HTTPError as e:
-            raise ProviderError(f"bhashini: {type(e).__name__}") from e
+            raise transport_error("bhashini", e) from e
         if r.status_code in (401, 403):
             clear_cache()  # the inference key may have rotated
         raise_for(r, "bhashini")
@@ -77,5 +83,5 @@ class BhashiniASR:
         except (KeyError, IndexError, TypeError, ValueError) as e:
             raise ProviderError("bhashini: unexpected response") from e
         if not isinstance(text, str) or not text.strip():
-            raise ProviderError("bhashini: empty transcript")
+            raise EmptyResult("bhashini: empty transcript")
         return text.strip()

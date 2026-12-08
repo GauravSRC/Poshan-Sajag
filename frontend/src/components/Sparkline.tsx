@@ -3,7 +3,7 @@ import type { GrowthPoint } from "../lib/api/types";
 
 export function Sparkline({ points, width = 320, height = 120, label }: { points: Pick<GrowthPoint, "date" | "whz">[]; width?: number; height?: number; label: string }) {
   const pts = points.filter((p) => p.whz !== null) as { date: string; whz: number }[];
-  if (pts.length < 2) return <p className="text-sm text-slate-500">—</p>;
+  if (pts.length < 2) return <p className="text-sm text-slate-600">—</p>;
   const pad = { l: 28, r: 8, t: 8, b: 18 };
   const ys = pts.map((p) => p.whz);
   const lo = Math.min(-3.5, ...ys) - 0.2, hi = Math.max(0.5, ...ys) + 0.2;

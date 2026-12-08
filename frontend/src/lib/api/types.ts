@@ -119,7 +119,7 @@ export interface ParsedNumber {
   ok: boolean; field: string | null; value: number | null; unit: string | null;
   reason: string | null; readback_hi: string | null; source: "parser" | "llm"; confirm: boolean;
 }
-export interface AsrResult { text: string | null; provider: string | null; use_browser: boolean; parsed: ParsedNumber | null; fallbacks: unknown[] }
+export interface AsrResult { text: string | null; provider: string | null; use_browser: boolean; parsed: ParsedNumber | null; fallbacks: unknown[]; reason?: string | null }
 export interface AskResult {
   answer_hi: string; citations: { id: string; title: string; source: string; url: string }[]; escalate: boolean;
   refused: boolean; intent: string; provider: string; ai_generated: boolean; fallback_used: boolean;
@@ -128,4 +128,21 @@ export interface AskResult {
 export interface SyncResult {
   results: { client_id: string; ok: boolean; replay?: boolean; status?: number; error?: unknown; result?: unknown }[];
   today: TodayList | null; server_time: string;
+}
+
+export interface IntegrityFlag {
+  key: string; awc: string; code: string; severity: "high" | "review"; status: string;
+  title_hi: string; title_en: string; detail_hi: string; detail_en: string;
+  evidence: Record<string, unknown>[];
+  history: { status: string; note: string | null; by: string; at: string }[];
+}
+export interface Integrity { checked: { hi: string; en: string }; flags: IntegrityFlag[]; peers: Record<string, unknown>; high: number }
+export interface SpotList {
+  agreement: number | null; compared: number; tolerance_kg: number;
+  children: { child_id: string; done: boolean; supervisor_kg: number | null; worker_kg: number | null }[];
+}
+export interface ChaosState { toggles: { key: string; value: boolean; hi: string; en: string }[] }
+export interface ProviderRow {
+  name: string; kind: string; configured: boolean; verified_docs: string | null; circuit: string;
+  calls_today: number; est_cost_today_inr: number; priced: boolean;
 }

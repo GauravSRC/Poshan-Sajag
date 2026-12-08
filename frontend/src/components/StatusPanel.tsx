@@ -36,7 +36,7 @@ export function StatusPanel({ onClose }: { onClose: () => void }) {
       <Row label={t("settings.offline")} value={sw ? (sync.cacheReady ? "yes" : "shell only") : "no service worker"} ok={sw && sync.cacheReady} />
       <Row label={t("sync.now")} value={sync.lastSync ? fmtTime(sync.lastSync, lang) : t("sync.never")} />
       <Row label="Outbox" value={`${sync.pending} pending · ${sync.failed} failed`} />
-      <p className="mt-2 text-xs text-slate-500">{t("app.synthetic_short")}</p>
+      <p className="mt-2 text-xs text-slate-600">{t("app.synthetic_short")}</p>
     </Modal>
   );
 }

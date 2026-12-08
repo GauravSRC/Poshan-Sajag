@@ -8,8 +8,8 @@ import { logout, useSession } from "../lib/session";
 import type { Role } from "../lib/api/types";
 
 const LINKS: Record<Role, [string, string][]> = {
-  supervisor: [["/sector", "nav.dashboard"], ["/sector/escalations", "nav.escalations"], ["/sector/linkage", "nav.linkage"], ["/handoffs", "nav.handoffs"], ["/evidence", "nav.evidence"]],
-  cdpo: [["/block", "nav.block"], ["/block/equity", "nav.equity"], ["/sector/escalations", "nav.escalations"], ["/sector/linkage", "nav.linkage"], ["/evidence", "nav.evidence"]],
+  supervisor: [["/sector", "nav.dashboard"], ["/sector/escalations", "nav.escalations"], ["/sector/linkage", "nav.linkage"], ["/sector/integrity", "nav.integrity"], ["/handoffs", "nav.handoffs"], ["/evidence", "nav.evidence"]],
+  cdpo: [["/block", "nav.block"], ["/block/equity", "nav.equity"], ["/sector/integrity", "nav.integrity"], ["/sector/escalations", "nav.escalations"], ["/sector/linkage", "nav.linkage"], ["/evidence", "nav.evidence"]],
   admin: [["/block", "nav.block"], ["/block/equity", "nav.equity"], ["/sector/escalations", "nav.escalations"], ["/evidence", "nav.evidence"]],
   anm: [["/handoffs", "nav.handoffs"]],
   aww: [],
@@ -24,7 +24,7 @@ export default function OfficeLayout() {
     <div className="min-h-screen bg-slate-100">
       <header className="sticky top-0 z-30 bg-navy text-white shadow">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2">
-          <button type="button" onClick={() => setStatus(true)} className="text-left" aria-label={t("demo.status")}>
+          <button type="button" onClick={() => setStatus(true)} className="text-left" title={t("demo.status")}>
             <span className="block text-lg font-bold leading-tight">{t("app.name")}</span>
             <span className="block text-xs opacity-80">{pick(s.user.name_hi, s.user.name)} · {pick(s.user.role_hi, s.user.role_en)}{s.user.sector ? ` · ${s.user.sector}` : ""}</span>
           </button>

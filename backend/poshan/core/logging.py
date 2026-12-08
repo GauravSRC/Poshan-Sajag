@@ -8,6 +8,8 @@ import sys
 from contextvars import ContextVar
 from datetime import UTC, datetime
 
+from poshan.privacy.pii import scrub
+
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
 
 
@@ -25,7 +27,7 @@ class JsonFormatter(logging.Formatter):
             payload.update(extra)
         if record.exc_info:
             payload["exc"] = self.formatException(record.exc_info)
-        return json.dumps(payload, ensure_ascii=False, default=str)
+        return scrub(json.dumps(payload, ensure_ascii=False, default=str))
 
 
 _configured = False

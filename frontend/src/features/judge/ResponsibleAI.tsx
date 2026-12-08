@@ -7,6 +7,7 @@ import { useI18n } from "../../lib/i18n/i18n";
 import { clearDevice } from "../../lib/offline/sync";
 import { login, useSession } from "../../lib/session";
 import { Load, Section, Table, pct } from "./common";
+import Controls from "./Controls";
 
 interface Card { name: string; version: string; intended_use: string[]; out_of_scope: string[]; limitations: string[]; safety: string[]; monitoring: string[]; model: { type: string; features: string[]; not_inputs: string[]; calibration: string } }
 interface Fair { note: string; split: string; target_recall_gap: number; findings: Record<string, { recall_by_group: Record<string, number>; recall_gap: number; recall_gap_ci95: number[]; meets_target: boolean; explanation?: string }> }
@@ -27,7 +28,7 @@ function Switches() {
     <>
       {flags.data?.flags.map((f) => (
         <label key={f.key} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 p-2">
-          <span>{f.en} <span className="text-xs text-slate-500">({f.key})</span></span>
+          <span>{f.en} <span className="text-xs text-slate-600">({f.key})</span></span>
           <input type="checkbox" role="switch" className="h-6 w-6" checked={f.value} disabled={s.user.role !== "admin" || set.isPending}
             onChange={(e) => set.mutate({ [f.key]: e.target.checked })} data-testid={`flag-${f.key}`} />
         </label>
@@ -111,6 +112,7 @@ export default function ResponsibleAI() {
           </Section>
         )}
       </Load>
+      <Controls />
       <Governance />
     </>
   );

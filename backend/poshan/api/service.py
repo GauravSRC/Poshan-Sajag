@@ -23,6 +23,7 @@ from poshan.core.clock import get_clock
 from poshan.core.models import AWC, Action, Child, Escalation, Handoff, MeasurementRow
 from poshan.dq import guard
 from poshan.features.child_data import ChildData
+from poshan.providers import chaos
 from poshan.risk.assess import Assessment
 
 HEIGHT_CARRY_DAYS = 92
@@ -38,6 +39,8 @@ def _sweep(db: Session) -> None:
 
 
 def ai_on(db: Session) -> bool:
+    if chaos.is_on("model_unavailable"):
+        return False  # rules, data-quality checks and follow-ups carry on without the model
     return flags.is_on(db, "ai_ranking")
 
 

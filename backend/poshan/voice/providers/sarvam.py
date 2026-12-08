@@ -7,7 +7,13 @@ import base64
 import httpx
 
 from poshan.core.config import get_settings
-from poshan.voice.providers.base import ProviderError, http_client, raise_for
+from poshan.voice.providers.base import (
+    EmptyResult,
+    ProviderError,
+    http_client,
+    raise_for,
+    transport_error,
+)
 
 STT_URL = "https://api.sarvam.ai/speech-to-text"
 TTS_URL = "https://api.sarvam.ai/text-to-speech"
@@ -29,11 +35,11 @@ class SarvamASR:
                 r = c.post(STT_URL, headers={"api-subscription-key": s.sarvam_api_key},
                            files={"file": ("audio.wav", wav, "audio/wav")}, data=data)
         except httpx.HTTPError as e:
-            raise ProviderError(f"sarvam: {type(e).__name__}") from e
+            raise transport_error("sarvam", e) from e
         raise_for(r, "sarvam")
         text = (r.json() or {}).get("transcript")
         if not isinstance(text, str) or not text.strip():
-            raise ProviderError("sarvam: empty transcript")
+            raise EmptyResult("sarvam: empty transcript")
         return text.strip()
 
 
@@ -52,7 +58,7 @@ class SarvamTTS:
             with http_client() as c:
                 r = c.post(TTS_URL, headers={"api-subscription-key": s.sarvam_api_key}, json=body)
         except httpx.HTTPError as e:
-            raise ProviderError(f"sarvam: {type(e).__name__}") from e
+            raise transport_error("sarvam", e) from e
         raise_for(r, "sarvam")
         audios = (r.json() or {}).get("audios") or []
         if not audios:

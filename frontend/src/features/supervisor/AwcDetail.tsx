@@ -68,7 +68,7 @@ export default function AwcDetail() {
             <ul className="mt-2 grid gap-1 sm:grid-cols-2">
               {g.rows.map((c) => (
                 <li key={c.child.id}><Link className="text-navy underline" to={`/child/${c.child.id}`}>{pick(c.child.name_hi, c.child.name_en)}</Link>
-                  <span className="text-xs text-slate-500"> · {c.child.id}</span></li>
+                  <span className="text-xs text-slate-600"> · {c.child.id}</span></li>
               ))}
             </ul>
           </details>

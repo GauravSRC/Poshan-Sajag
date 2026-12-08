@@ -1,13 +1,18 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from "vite";
+import basicSsl from "@vitejs/plugin-basic-ssl";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 const apiTarget = process.env.VITE_DEV_API_PROXY ?? "http://127.0.0.1:8000";
+// Browsers allow the microphone only on https or localhost. DEV_HTTPS=1 serves a self-signed
+// certificate on the local network, so a phone can use voice at https://<laptop-ip>:5173.
+const https = process.env.DEV_HTTPS === "1";
 
 export default defineConfig({
   plugins: [
+    ...(https ? [basicSsl()] : []),
     react(),
     tailwindcss(),
     VitePWA({
@@ -45,6 +50,7 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    host: https ? true : undefined,
     proxy: {
       "/api": { target: apiTarget, changeOrigin: true },
       "/health": { target: apiTarget, changeOrigin: true },

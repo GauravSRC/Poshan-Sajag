@@ -6,7 +6,7 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 from sqlalchemy import create_engine, event
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from poshan.core.config import get_settings
@@ -20,16 +20,27 @@ _engine: Engine | None = None
 _session_factory: sessionmaker[Session] | None = None
 
 
+def postgres_kwargs(url: str, disable_prepared: bool) -> dict[str, Any]:
+    kwargs: dict[str, Any] = {"pool_pre_ping": True, "pool_recycle": 300}
+    # transaction poolers hand each transaction to a different server connection, which breaks
+    # psycopg's automatic prepared statements
+    if disable_prepared or "-pooler" in (make_url(url).host or ""):
+        kwargs["connect_args"] = {"prepare_threshold": None}
+    return kwargs
+
+
 def _make_engine(url: str) -> Engine:
-    threads = get_settings().api_threads
+    settings = get_settings()
+    threads = settings.api_threads
     # Handlers run on at most `threads` worker threads and end their transaction before returning, so
     # each holds at most one connection; the overflow covers sessions still closing on the event loop.
-    kwargs: dict[str, Any] = {"future": True, "pool_size": threads + 2, "max_overflow": threads,
+    kwargs: dict[str, Any] = {"future": True, "pool_size": settings.db_pool_size or threads + 2,
+                              "max_overflow": threads,
                               "pool_timeout": 30}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 15}
     else:
-        kwargs.update(pool_pre_ping=True, pool_recycle=300)
+        kwargs.update(postgres_kwargs(url, settings.db_disable_prepared))
     eng = create_engine(url, **kwargs)
     if url.startswith("sqlite"):
         @event.listens_for(eng, "connect")

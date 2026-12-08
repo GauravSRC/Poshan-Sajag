@@ -6,11 +6,11 @@ from typing import Protocol
 
 import httpx
 
-TIMEOUT_S = 8.0
+from poshan.providers import net
+from poshan.providers.registry import EmptyResult, ProviderError, ProviderTimeout
 
-
-class ProviderError(Exception):
-    """A provider could not answer (not configured, auth failure, timeout, bad response)."""
+__all__ = ["ASRProvider", "EmptyResult", "ProviderError", "ProviderTimeout", "TTSProvider", "http_client",
+           "raise_for", "transport_error"]
 
 
 class ASRProvider(Protocol):
@@ -30,11 +30,19 @@ class TTSProvider(Protocol):
 
 
 def http_client() -> httpx.Client:
-    return httpx.Client(timeout=httpx.Timeout(TIMEOUT_S, connect=4.0))
+    """Allow-listed hosts only; the timeout is whatever is left of the caller's time budget."""
+    return net.client()
+
+
+def transport_error(provider: str, e: httpx.HTTPError) -> ProviderError:
+    cls = ProviderTimeout if isinstance(e, httpx.TimeoutException) else ProviderError
+    return cls(f"{provider}: {type(e).__name__}")
 
 
 def raise_for(resp: httpx.Response, provider: str) -> None:
     if resp.status_code in (401, 403):
         raise ProviderError(f"{provider}: authentication failed ({resp.status_code})")
+    if resp.status_code == 504:
+        raise ProviderTimeout(f"{provider}: HTTP 504")
     if resp.status_code >= 400:
         raise ProviderError(f"{provider}: HTTP {resp.status_code}")

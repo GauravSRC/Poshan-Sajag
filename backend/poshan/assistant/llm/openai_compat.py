@@ -1,18 +1,20 @@
 """OpenAI-compatible chat-completions provider (covers Gemini's OpenAI endpoint, Sarvam chat and OpenAI).
 
-8 s timeout and one retry; the schema is given in the system prompt and the reply is validated by the
+8 s per attempt, one retry, both inside ANSWER_BUDGET_S, allow-listed hosts only; the schema is given in the system prompt and the reply is validated by the
 guardrails, so providers without strict schema support still work.
 """
 
 from __future__ import annotations
 
 import json
+import time
 from typing import Any
 
 import httpx
 
 from poshan.assistant.llm.base import LLMError
 from poshan.core.config import get_settings
+from poshan.providers import net
 
 
 def _url(base: str) -> str:
@@ -43,9 +45,13 @@ class OpenAICompatProvider:
                 "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}]}
         headers = {"Authorization": f"Bearer {s.openai_compat_api_key}"} if s.openai_compat_api_key else {}
         last: Exception | None = None
-        for _ in range(2):  # one retry
+        deadline = time.monotonic() + s.answer_budget_s
+        for _ in range(2):  # one retry, inside the overall answer budget
+            remaining = deadline - time.monotonic()
+            if remaining < 1.0:
+                break
             try:
-                with httpx.Client(timeout=httpx.Timeout(s.llm_timeout_s, connect=4.0)) as c:
+                with net.client(min(s.llm_timeout_s, remaining)) as c:
                     r = c.post(_url(s.openai_compat_base_url), headers=headers, json=body)
                 if r.status_code in (401, 403):
                     raise LLMError(f"openai_compat: authentication failed ({r.status_code})")

@@ -58,7 +58,7 @@ export function Today() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-lg font-bold leading-tight">
-                    <span className="mr-1 text-slate-500">{it.rank}.</span>{pick(it.child.name_hi, it.child.name_en)}
+                    <span className="mr-1 text-slate-600">{it.rank}.</span>{pick(it.child.name_hi, it.child.name_en)}
                   </p>
                   <p className="text-xs text-slate-600">
                     {it.child.age_months !== undefined && t("child.age", { m: Math.floor(it.child.age_months) })}

@@ -23,7 +23,7 @@ export function CentreTable({ centres, showSector = false }: { centres: CentreRo
           {centres.map((c) => (
             <tr key={c.awc} className="border-t border-slate-100 hover:bg-slate-50" data-testid={`centre-${c.awc}`}>
               <td className="p-2"><Link className="font-semibold text-navy underline" to={`/awc/${c.awc}`}>{c.awc}</Link>
-                <span className="block text-xs text-slate-500">{pick(c.village_hi, c.village)}</span></td>
+                <span className="block text-xs text-slate-600">{pick(c.village_hi, c.village)}</span></td>
               {showSector && <td className="p-2">{c.sector}</td>}
               <td className="p-2 text-right">{c.children}</td>
               <td className={`p-2 text-right font-semibold ${c.open_sam ? "text-tier-red" : ""}`}>{c.open_sam}</td>

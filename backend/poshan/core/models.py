@@ -167,6 +167,18 @@ class AuditLog(Base):
     why: Mapped[str] = mapped_column(String(120))
     request_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     detail: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    detail_hash: Mapped[str] = mapped_column(String(64), default="")
+    prev_hash: Mapped[str] = mapped_column(String(64), default="")
+    hash: Mapped[str] = mapped_column(String(64), default="")
+
+
+class AuditHead(Base):
+    """The newest hash of the audit chain (one row)."""
+
+    __tablename__ = "audit_head"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    n: Mapped[int] = mapped_column(Integer, default=0)
+    hash: Mapped[str] = mapped_column(String(64))
 
 
 class Flag(Base):
@@ -216,3 +228,42 @@ class ImportRow(Base):
     key: Mapped[str] = mapped_column(String(160), primary_key=True)
     payload: Mapped[dict[str, Any]] = mapped_column(JSON)
     updated_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class RationLedger(Base):
+    """Monthly take-home ration stock per centre (synthetic; face verification comes from Poshan Tracker)."""
+
+    __tablename__ = "ration_ledger"
+    awc: Mapped[str] = mapped_column(String(16), primary_key=True)
+    month: Mapped[str] = mapped_column(String(7), primary_key=True)
+    received: Mapped[int] = mapped_column(Integer)
+    issued: Mapped[int] = mapped_column(Integer)
+    face_verified: Mapped[int] = mapped_column(Integer)
+
+
+class IntegrityReview(Base):
+    """Append-only: supervisor decisions and worker explanations on an integrity flag."""
+
+    __tablename__ = "integrity_reviews"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    flag_key: Mapped[str] = mapped_column(String(48), index=True)
+    awc: Mapped[str] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(16))
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    by: Mapped[str] = mapped_column(String(32))
+    role: Mapped[str] = mapped_column(String(16))
+    at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class SpotCheck(Base):
+    """A supervisor's own re-measurement, kept beside the worker's value."""
+
+    __tablename__ = "spot_checks"
+    child_id: Mapped[str] = mapped_column(String(16), ForeignKey("children.id"), primary_key=True)
+    month: Mapped[str] = mapped_column(String(7), primary_key=True)
+    awc: Mapped[str] = mapped_column(String(16), index=True)
+    supervisor_kg: Mapped[float] = mapped_column(Float)
+    worker_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
+    by: Mapped[str] = mapped_column(String(32))
+    at: Mapped[datetime] = mapped_column(DateTime)
+

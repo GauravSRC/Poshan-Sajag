@@ -165,6 +165,7 @@ def test_reconcile_creates_once_supersedes_lower_priority_and_queues_lower() -> 
         assert db.scalars(select(Handoff).where(Handoff.action_id == sam.id)).first().kind == "appetite_test"
         kept = engine.reconcile(db, cd, "SEC-3", _a("mam"), NOW, "system")   # lower priority: queued as next
         assert kept.id == sam.id and "R-MAM" in kept.queued
+        db.commit()  # audit rows are written with the transaction
         assert db.scalars(select(AuditLog).where(AuditLog.entity == "action")).first() is not None
 
 

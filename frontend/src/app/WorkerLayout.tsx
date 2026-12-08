@@ -22,7 +22,7 @@ export function WorkerLayout({ back = false }: { back?: boolean }) {
               <Icon name="back" className="h-6 w-6" />
             </button>
           ) : null}
-          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setStatus(true)} aria-label={t("demo.status")}>
+          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setStatus(true)} title={t("demo.status")}>
             <h1 className="truncate text-lg font-bold leading-tight">{t("app.name")}</h1>
             {s && <p className="truncate text-xs opacity-80">{pick(s.user.name_hi, s.user.name)} · {s.user.awc ?? s.user.role_en}</p>}
           </button>

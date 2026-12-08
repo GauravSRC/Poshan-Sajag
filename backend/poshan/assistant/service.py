@@ -13,10 +13,11 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from poshan.assistant import guardrails, redact, retrieve
+from poshan.assistant import guardrails, redact, retrieve, verifier
 from poshan.assistant.llm import LLMError, get_provider
 from poshan.core import metrics
 from poshan.core.logging import get_logger, log_event
+from poshan.providers import chaos
 from poshan.voice.numparse_hi import norm
 
 log = get_logger("poshan.assistant")
@@ -50,6 +51,23 @@ class ChildCtx:
 def first_sentences(text: str, n: int = 1) -> str:
     parts = [p.strip() for p in text.split("।") if p.strip()]
     return "। ".join(parts[:n]) + ("।" if parts else "")
+
+
+WHY_Q = guardrails._rx(r"(क्यों|क्यूं|क्यूँ|किस वजह|\bwhy\b|\bkyon?\b|\bkyun\b)")
+WHAT_Q = guardrails._rx(r"(क्या करूं|क्या करूँ|क्या करें|क्या करना|what should|what do i|what to do|kya karu|kya karen)")
+THIS_CHILD = guardrails._rx(r"(इस बच्च|इसका|इसकी|इसके|इसे|इसको|सूची|\bthis child\b|\bisk[aie]\b|\bise\b)")
+
+
+def about_this_child(question: str, ctx: ChildCtx) -> str:
+    """A typed or spoken question about the child on screen gets that child's reasons or current task,
+    not just the closest protocol text."""
+    q = norm(question)
+    named = any(len(n) >= 3 and norm(n) in q for n in ctx.names)
+    if not (named or THIS_CHILD.search(q)):
+        return "free"
+    if WHY_Q.search(q):
+        return "why"
+    return "what" if WHAT_Q.search(q) else "free"
 
 
 def _intent(kind: str, flags: dict[str, bool]) -> str:
@@ -137,11 +155,22 @@ def _prompt(ctx: ChildCtx | None, chunks: list[retrieve.Chunk], question: str, n
             f"<question kind=\"{kind}\">{q}</question>")
 
 
+def _sources(ctx: ChildCtx | None, chunks: list[retrieve.Chunk]) -> list[str]:
+    """What a generated answer may quote numbers from. The worker's question is deliberately not included."""
+    out = [f"{c.title} {c.hi} {c.en}" for c in chunks]
+    if ctx is not None:
+        facts = {k: v for k, v in ctx.llm_view.items() if k not in ("child_id", "action_rule")}  # IDs are not facts
+        out += [json.dumps(facts, ensure_ascii=False), *ctx.reasons_hi, ctx.action_hi or ""]
+    return out
+
+
 def ask(question: str, kind: str = "free", ctx: ChildCtx | None = None, note: str | None = None,
         llm_enabled: bool = True) -> dict[str, Any]:
     t0 = time.perf_counter()
     flags = guardrails.screen(question, note)
     kind = kind if (kind in ("why", "what") and ctx is not None) else "free"
+    if kind == "free" and ctx is not None:
+        kind = about_this_child(question, ctx)
     intent = _intent(kind, flags)
     chunks, top = _retrieve(question, intent, ctx)
     if intent == "free" and (not flags["nutrition_terms"] or top < MIN_FREE_SCORE):
@@ -154,6 +183,8 @@ def ask(question: str, kind: str = "free", ctx: ChildCtx | None = None, note: st
     deterministic = intent in ("dose", "diagnosis", "override", "offtopic")
     if not llm_enabled:
         fallback_reason = "kill_switch" if provider.name != "none" else None
+    elif chaos.is_on("llm_down"):
+        fallback_reason = "error:demo switch"
     elif provider.name != "none" and not provider.available():
         fallback_reason = "not_configured"
     elif provider.name != "none" and not deterministic:
@@ -162,6 +193,8 @@ def ask(question: str, kind: str = "free", ctx: ChildCtx | None = None, note: st
             out = provider.complete_json(guardrails.SYSTEM_PROMPT, _prompt(ctx, chunks, question, note, kind),
                                          guardrails.ANSWER_SCHEMA)
             reason = guardrails.validate(out, retrieved_ids, intent)
+            if reason is None and verifier.ungrounded_numbers(out["answer_hi"], _sources(ctx, chunks)):
+                reason = "ungrounded_number"
             if reason is None:
                 answer, used = out, provider.name
             else:

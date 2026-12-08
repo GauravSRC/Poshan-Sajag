@@ -168,6 +168,7 @@ def test_openai_compat_retries_once_then_fails(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(prov.httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     s = get_settings()
     monkeypatch.setattr(s, "openai_compat_base_url", "https://example.test/v1")
+    monkeypatch.setattr(s, "provider_host_allowlist", "example.test")
     monkeypatch.setattr(s, "openai_compat_model", "m")
     assert prov.OpenAICompatProvider().complete_json("s", "u", guardrails.ANSWER_SCHEMA) == GOOD
     assert n["calls"] == 2

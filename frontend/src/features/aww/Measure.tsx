@@ -2,25 +2,29 @@
 // safety rules on-device (works offline, instantly). Voice values are always read back and confirmed.
 // The server stays authoritative: online readings are posted; offline readings go to the outbox.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { AnthroInstance } from "@flame-cai/anthro";
 import { Keypad } from "../../components/Keypad";
 import { Button, Card, ErrorBox, Icon, SpeakButton, Spinner, TierBadge } from "../../components/ui";
+import { VoiceInput } from "../../components/VoiceInput";
 import { api, isOfflineError } from "../../lib/api/client";
 import type { MeasurementResult, TierId } from "../../lib/api/types";
 import { classify, dqCheck, loadAnthro, type DQResult, type Prior, type Sex } from "../../lib/growth/growth";
 import { useI18n } from "../../lib/i18n/i18n";
 import { enqueue, getCached, newClientId, putCached, useSync } from "../../lib/offline/sync";
 import { parse, type Field, type ParseResult } from "../../lib/voice/numparse";
-import { browserAsrAvailable, recogniseOnDevice, startRecording } from "../../lib/voice/recorder";
+import type { CaptureResult } from "../../lib/voice/capture";
+import { mentionedChild, type NamedChild } from "../../lib/voice/childMatch";
 import { speak } from "../../lib/voice/speak";
+import { useServerAsr } from "../../lib/voice/useServerAsr";
 import { useChildCard, type LocalReading } from "./ChildCard";
 
 const FIELDS: Field[] = ["weight", "height", "muac"];
 const KEY: Record<Field, "weight_kg" | "height_cm" | "muac_mm"> = { weight: "weight_kg", height: "height_cm", muac: "muac_mm" };
-type Voice = { phase: "idle" } | { phase: "listening"; stop?: () => void } | { phase: "working" }
-  | { phase: "confirm"; text: string; parsed: ParseResult } | { phase: "error"; text?: string; msg: string };
+type Voice = { phase: "idle" } | { phase: "confirm"; text: string; parsed: ParseResult }
+  | { phase: "error"; text: string; msg: string };
+const UNIT_HI = { kg: "किलो", g: "ग्राम", cm: "सेमी", mm: "मिमी" } as const;
 
 function useAnthro() {
   const [a, setA] = useState<AnthroInstance | null>(null);
@@ -39,7 +43,7 @@ export function Measure() {
   const { online } = useSync();
   const card = useChildCard(id);
   const { a: anthro, err: anthroErr } = useAnthro();
-  const voiceStatus = useQuery({ queryKey: ["voice-status"], queryFn: api.voiceStatus, enabled: online, retry: false, staleTime: 300_000 });
+  const serverAsr = useServerAsr(online);
 
   const [field, setField] = useState<Field>("weight");
   const [values, setValues] = useState<Record<Field, string>>({ weight: sp.get("w") ?? "", height: "", muac: "" });
@@ -71,56 +75,38 @@ export function Measure() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anthro, c, values, oedema, today, history]);
 
-  if (card.isLoading) return <Spinner />;
-  if (card.isError || !c) return <ErrorBox error={card.error} onRetry={() => void card.refetch()} />;
+  const awc = card.data?.data.child.awc ?? "";
+  const roster = useQuery({ queryKey: ["roster", awc], queryFn: () => api.roster(awc), enabled: online && !!awc, retry: false, staleTime: 300_000 });
 
-  const setVal = (f: Field, v: string) => { setValues((x) => ({ ...x, [f]: v })); setServer(null); setResult(null); };
-
-  // ---- voice
-  const serverAsr = online && !!voiceStatus.data?.asr_order.some((p) => !p.client_side && p.configured);
-  const handleText = (text: string) => {
+  // ---- voice: nothing here saves; the confirmation card only fills the keypad value after a tick
+  const handleText = useCallback((text: string, server?: CaptureResult["parsed"]) => {
     const guess = parse(text);
-    const p = guess.field ? guess : parse(text, field);
+    let p = guess.field ? guess : parse(text, field);
+    if ((!p.ok || p.value === null) && server?.ok && server.field && server.value !== null) {
+      p = { ...server, field: server.field as Field, unit: server.unit as ParseResult["unit"], reason: null, confirm: true };
+    }
     if (!p.ok || p.value === null || !p.field) {
       setVoice({ phase: "error", text, msg: p.reason === "out_of_range" ? t("measure.out_of_range") : t("measure.not_understood") });
       return;
     }
     setVoice({ phase: "confirm", text, parsed: p });
     if (p.readback_hi) void speak(t("measure.readback", { value: p.readback_hi }));
-  };
-  const onSpeak = async () => {
-    setVoice({ phase: "listening" });
-    try {
-      if (serverAsr) {
-        const rec = await startRecording();
-        setVoice({ phase: "listening", stop: () => void finishRecording(rec.stop) });
-        return;
-      }
-      if (!browserAsrAvailable()) throw new Error("asr");
-      handleText(await recogniseOnDevice());
-    } catch {
-      setVoice({ phase: "error", msg: t("measure.not_understood") });
-    }
-  };
-  const finishRecording = async (stop: () => Promise<{ wav: Uint8Array }>) => {
-    setVoice({ phase: "working" });
-    try {
-      const { wav } = await stop();
-      const r = await api.asr(wav, field);
-      if (r.use_browser || !r.text) {
-        if (browserAsrAvailable()) return handleText(await recogniseOnDevice());
-        throw new Error("asr");
-      }
-      if (r.parsed?.ok && r.parsed.field && r.parsed.value !== null) {
-        setVoice({ phase: "confirm", text: r.text, parsed: { ...r.parsed, field: r.parsed.field as Field, unit: r.parsed.unit as ParseResult["unit"], reason: null, confirm: true } });
-        if (r.parsed.readback_hi) void speak(t("measure.readback", { value: r.parsed.readback_hi }));
-      } else handleText(r.text);
-    } catch {
-      setVoice({ phase: "error", msg: t("measure.not_understood") });
-    }
-  };
+  }, [field, t]);
+  const onHeard = useCallback((r: CaptureResult) => {
+    if (r.text) handleText(r.text, r.parsed);
+    else setVoice({ phase: "idle" });
+  }, [handleText]);
+
+  if (card.isLoading) return <Spinner />;
+  if (card.isError || !c) return <ErrorBox error={card.error} onRetry={() => void card.refetch()} />;
+
+  const setVal = (f: Field, v: string) => { setValues((x) => ({ ...x, [f]: v })); setServer(null); setResult(null); };
+
+  const mention = voice.phase === "confirm"
+    ? mentionedChild(voice.text, c.child, (roster.data?.children ?? []).map((x) => x.child as NamedChild)) : null;
+  const wrongChild = mention?.kind === "other" ? mention.children : [];
   const acceptVoice = () => {
-    if (voice.phase !== "confirm" || !voice.parsed.field) return;
+    if (voice.phase !== "confirm" || !voice.parsed.field || wrongChild.length) return;
     const f = voice.parsed.field as Field;
     setField(f);
     setVal(f, String(voice.parsed.value));
@@ -207,7 +193,7 @@ export function Measure() {
           </button>
         ))}
       </div>
-      {!values.height && lastHeight && <p className="text-xs text-slate-500">{t("measure.height")}: {lastHeight} ({pick("पिछला", "last")})</p>}
+      {!values.height && lastHeight && <p className="text-xs text-slate-600">{t("measure.height")}: {lastHeight} ({pick("पिछला", "last")})</p>}
 
       {hasValue && (
         <Card className={`space-y-2 border-l-4 ${status === "ok" ? "border-green-600" : status === "warn" ? "border-amber-500" : "border-tier-red"}`} data-testid="dq">
@@ -242,27 +228,37 @@ export function Measure() {
         </Card>
       )}
       <Card className="space-y-2">
-        <Button variant="accent" className="w-full text-lg" icon="mic" disabled={voice.phase === "listening" || voice.phase === "working"} onClick={() => void onSpeak()} data-testid="speak">
-          {t("measure.speak")}
-        </Button>
-        {voice.phase === "listening" && (
-          <div className="flex items-center justify-between rounded-lg bg-red-50 p-2" role="status">
-            <span className="flex items-center gap-2 text-sm font-semibold text-red-800"><span className="h-3 w-3 animate-pulse rounded-full bg-red-600" />{t("measure.listening")}</span>
-            {voice.stop && <Button variant="danger" onClick={voice.stop}>{t("measure.stop")}</Button>}
-          </div>
-        )}
-        {voice.phase === "working" && <Spinner />}
-        {voice.phase === "error" && <p className="text-sm font-semibold text-tier-red" role="alert">{voice.text ? `${t("measure.heard", { text: voice.text })} — ` : ""}{voice.msg}</p>}
-        {voice.phase === "confirm" && (
+        <VoiceInput label={t("measure.speak")} field={field} online={online} serverConfigured={serverAsr} onResult={onHeard} testId="speak" />
+        {voice.phase === "error" && <p className="text-sm font-semibold text-tier-red" role="alert">{`${t("measure.heard", { text: voice.text })} — ${voice.msg}`}</p>}
+        {voice.phase === "confirm" && voice.parsed.field && (
           <div className="rounded-xl bg-blue-50 p-3" data-testid="readback">
             <p className="text-sm text-slate-600">{t("measure.heard", { text: voice.text })}</p>
+            <dl className="mt-1 grid grid-cols-[auto_1fr] items-baseline gap-x-3" data-testid="confirm-card">
+              <dt className="text-sm text-slate-600">बच्चा · Child</dt>
+              <dd className="font-bold">{pick(c.child.name_hi, c.child.name_en)}</dd>
+              <dt className="text-sm text-slate-600">{t(`measure.${voice.parsed.field}`)}</dt>
+              <dd className="text-2xl font-bold">{voice.parsed.value} {voice.parsed.unit ? UNIT_HI[voice.parsed.unit] : ""}</dd>
+              <dt className="text-sm text-slate-600">तारीख़ · Date</dt>
+              <dd className="font-bold">{today.split("-").reverse().join("/")}</dd>
+            </dl>
             <div className="flex items-center gap-2">
-              <p className="flex-1 text-lg font-bold">{t("measure.readback", { value: voice.parsed.readback_hi ?? String(voice.parsed.value) })}</p>
+              <p className="flex-1 font-semibold">{t("measure.readback", { value: voice.parsed.readback_hi ?? String(voice.parsed.value) })}</p>
               <SpeakButton text={t("measure.readback", { value: voice.parsed.readback_hi ?? String(voice.parsed.value) })} />
             </div>
+            {wrongChild.length > 0 && (
+              <div className="mt-2 space-y-1 rounded-lg bg-red-50 p-2 text-sm text-red-900" role="alert" data-testid="wrong-child">
+                <p className="font-semibold">आपने दूसरे बच्चे का नाम लिया, इसलिए यहाँ नहीं जुड़ेगा। · You named a different child, so this will not be added here.</p>
+                {wrongChild.map((k) => (
+                  <Button key={k.id} variant="outline" onClick={() => {
+                    const q = voice.parsed.field === "weight" ? `?w=${voice.parsed.value}` : "";
+                    nav(`/child/${k.id}/measure${q}`);
+                  }}>→ {pick(k.name_hi ?? "", k.name_en ?? "")}</Button>
+                ))}
+              </div>
+            )}
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <Button onClick={acceptVoice} data-testid="readback-yes">{t("measure.yes")}</Button>
-              <Button variant="outline" onClick={() => void onSpeak()}>{t("measure.no")}</Button>
+              <Button onClick={acceptVoice} disabled={wrongChild.length > 0} data-testid="readback-yes">✓ {t("measure.yes")}</Button>
+              <Button variant="outline" onClick={() => setVoice({ phase: "idle" })} data-testid="readback-no">✗ {t("measure.no")}</Button>
             </div>
           </div>
         )}
@@ -271,7 +267,7 @@ export function Measure() {
             className="min-w-0 flex-1 rounded-lg border border-slate-300 p-2" data-testid="utterance" lang="hi" />
           <Button type="submit" variant="outline">↵</Button>
         </form>
-        {!serverAsr && <p className="text-xs text-slate-500">{t("measure.voice_browser")}</p>}
+        {!serverAsr && <p className="text-xs text-slate-600">{t("measure.voice_browser")}</p>}
       </Card>
 
       <Card className="p-2"><Keypad value={values[field]} onChange={(v) => setVal(field, v)} decimals /></Card>

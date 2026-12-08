@@ -5,7 +5,9 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from poshan.privacy.pii import reject_aadhaar
 
 
 class DemoLogin(BaseModel):
@@ -42,6 +44,7 @@ class ActionComplete(BaseModel):
     status: Literal["done", "not_done"] = "done"
     reason: Literal["away", "sick", "refused", "other"] | None = None
     note: str | None = Field(default=None, max_length=280)
+    _no_aadhaar = field_validator("note")(reject_aadhaar)
     outcome: dict[str, Any] | None = None
     client_id: str | None = Field(default=None, max_length=64)
 
@@ -67,6 +70,7 @@ class SyncIn(BaseModel):
 
 class EscalationUpdate(BaseModel):
     note: str | None = Field(default=None, max_length=280)
+    _no_aadhaar = field_validator("note")(reject_aadhaar)
 
 
 class CapacityIn(BaseModel):
@@ -88,14 +92,20 @@ class AskIn(BaseModel):
     child_id: str | None = Field(default=None, max_length=32)
     note: str | None = Field(default=None, max_length=500)
 
+    _no_aadhaar = field_validator("question", "note")(reject_aadhaar)
+
 
 class TTSIn(BaseModel):
-    text: str = Field(min_length=1, max_length=400)
+    text: str = Field(min_length=1, max_length=1200)  # an assistant answer fits
+
+    _no_aadhaar = field_validator("text")(reject_aadhaar)
 
 
 class ParseIn(BaseModel):
     text: str = Field(min_length=1, max_length=300)
     field: Literal["weight", "height", "muac"] | None = None
+
+    _no_aadhaar = field_validator("text")(reject_aadhaar)
 
 
 class ConsentIn(BaseModel):

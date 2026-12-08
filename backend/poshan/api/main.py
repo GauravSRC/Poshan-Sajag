@@ -6,6 +6,7 @@ when the seed bundle, identity key and schema are unchanged), then warms the ris
 
 from __future__ import annotations
 
+import asyncio
 import sys
 import time
 import uuid
@@ -18,10 +19,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from poshan import __version__
-from poshan.core import metrics
+from poshan.core import guards, metrics
 from poshan.core.config import get_settings
 from poshan.core.lean import heavy_modules_loaded, import_lightgbm
 from poshan.core.logging import configure_logging, get_logger, log_event, request_id_var
+from poshan.providers import chaos
 
 import_lightgbm()  # before anything else can pull in pandas / scikit-learn through LightGBM
 
@@ -73,8 +75,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
-    if settings.app_env == "prod" and "change-me" in settings.jwt_secret:
-        log.warning("JWT_SECRET is the default value: set a strong secret in production")
+    guards.enforce(settings)
     app = FastAPI(
         title="Poshan Sajag API",
         version=__version__,
@@ -97,6 +98,14 @@ def create_app() -> FastAPI:
         length = request.headers.get("content-length")
         if length and length.isdigit() and int(length) > settings.max_request_bytes:
             return JSONResponse({"detail": "request too large"}, status_code=413, headers={"x-request-id": rid})
+        path = request.url.path
+        # demo failure switches; the switch panel itself, login and health stay reachable
+        if path.startswith(API_PREFIX) and not path.startswith((f"{API_PREFIX}/admin", f"{API_PREFIX}/auth")):
+            if chaos.is_on("api_offline"):
+                return JSONResponse({"detail": "API offline (demo switch)"}, status_code=503,
+                                    headers={"Retry-After": "10", "x-request-id": rid})
+            if chaos.is_on("slow_network"):
+                await asyncio.sleep(2)
         token = request_id_var.set(rid)
         start = time.perf_counter()
         try:
@@ -108,6 +117,12 @@ def create_app() -> FastAPI:
         path = getattr(route, "path", request.url.path)
         metrics.record_request(f"{request.method} {path}", response.status_code, ms)
         response.headers["x-request-id"] = rid
+        response.headers["x-content-type-options"] = "nosniff"
+        response.headers["x-frame-options"] = "DENY"
+        response.headers["referrer-policy"] = "no-referrer"
+        response.headers["permissions-policy"] = "microphone=(self), camera=(), geolocation=()"
+        if request.headers.get("x-forwarded-proto", request.url.scheme) == "https":
+            response.headers["strict-transport-security"] = "max-age=31536000; includeSubDomains"
         return response
 
     @app.get("/health", tags=["ops"])
@@ -150,10 +165,21 @@ def create_app() -> FastAPI:
                 "db_pool": {"checked_out": getattr(pool, "checkedout", lambda: None)(),
                             "size": getattr(pool, "size", lambda: None)()}}
 
-    from poshan.api.routers import admin, assistant, auth, evidence, integration, supervisor, voice, worker
+    from poshan.api.routers import (
+        admin,
+        assistant,
+        auth,
+        evidence,
+        integration,
+        integrity,
+        ops,
+        supervisor,
+        voice,
+        worker,
+    )
 
     for r in (auth.router, worker.router, supervisor.router, admin.router, evidence.router, voice.router,
-              assistant.router, integration.router):
+              assistant.router, integration.router, ops.router, integrity.router):
         app.include_router(r, prefix=API_PREFIX)
     return app
 

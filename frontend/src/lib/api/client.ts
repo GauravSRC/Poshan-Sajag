@@ -2,7 +2,7 @@
 // offline is encrypted separately (lib/offline/crypto.ts).
 import type {
   AskResult, AsrResult, BlockDashboard, ChildCard, DemoUsers, Flag, Followups, LinkageQueue, LoginResult,
-  MeasurementResult, ParsedNumber, SectorDashboard, SyncResult, TodayList, User, VoiceStatus, EscalationView,
+  MeasurementResult, ParsedNumber, ChaosState, Integrity, ProviderRow, SpotList, SectorDashboard, SyncResult, TodayList, User, VoiceStatus, EscalationView,
 } from "./types";
 
 const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -79,12 +79,22 @@ export const api = {
   setFlags: (body: Partial<Record<string, boolean>>) => req<{ flags: Flag[] }>("/admin/flags", { method: "PUT", body: JSON.stringify(body) }),
   demoReset: () => post<{ reset: boolean }>("/admin/demo-reset"),
   audit: (q = "") => req<{ rows: Record<string, unknown>[] }>(`/audit${q}`),
+  integrity: () => req<Integrity>("/integrity"),
+  reviewFlag: (awc: string, code: string, status: string, note?: string) => post<unknown>(`/integrity/flags/${awc}/${code}`, { status, note }),
+  spotList: (awc: string) => req<SpotList>(`/integrity/spot-check/${awc}`),
+  spotRecord: (childId: string, weight_kg: number) => post<unknown>(`/integrity/spot-check/${childId}`, { weight_kg }),
+  verifyAudit: () => req<{ valid: boolean; checked: number; first_bad_id: number | null }>("/audit/verify"),
+  chaos: () => req<ChaosState>("/admin/chaos"),
+  setChaos: (key: string, value: boolean) => req<ChaosState>("/admin/chaos", { method: "PUT", body: JSON.stringify({ key, value }) }),
+  providers: () => req<{ providers: ProviderRow[] }>("/providers/status"),
   voiceStatus: () => req<VoiceStatus>("/voice/status"),
-  asr: (wav: Uint8Array, field: string) =>
-    post<AsrResult>(`/voice/asr?field=${field}`, new Blob([wav as BlobPart], { type: "audio/wav" }), { headers: { "content-type": "audio/wav" } }),
+  asr: (wav: Uint8Array, field?: string, signal?: AbortSignal) =>
+    post<AsrResult>(`/voice/asr${field ? `?field=${field}` : ""}`, new Blob([wav as BlobPart], { type: "audio/wav" }),
+      { headers: { "content-type": "audio/wav" }, signal }),
   parse: (text: string, field: string) => post<{ parsed: ParsedNumber }>("/voice/parse", { text, field }),
-  tts: (text: string) => post<Blob | { use_browser: boolean }>("/voice/tts", { text }),
-  ask: (body: { question: string; kind: "why" | "what" | "free"; child_id?: string; note?: string }) => post<AskResult>("/assistant/ask", body),
+  tts: (text: string, signal?: AbortSignal) => post<Blob | { use_browser: boolean }>("/voice/tts", { text }, { signal }),
+  ask: (body: { question: string; kind: "why" | "what" | "free"; child_id?: string; note?: string }, signal?: AbortSignal) =>
+    post<AskResult>("/assistant/ask", body, { signal }),
   consent: (notice_version: string) => post<{ recorded: boolean }>("/consent", { notice_version }),
   metrics: () => req<Record<string, unknown>>("/metrics"),
   evidence: <T = Record<string, unknown>>(path: string) => req<T>(`/${path}`),

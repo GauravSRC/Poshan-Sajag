@@ -15,7 +15,7 @@ export function EscalationList({ items, actions = false }: { items: EscalationVi
     mutationFn: ({ id, op }: { id: number; op: "ack" | "resolve" }) => (op === "ack" ? api.ack(id, note[id]) : api.resolve(id, note[id])),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ["escalations"] }); void qc.invalidateQueries({ queryKey: ["sector"] }); },
   });
-  if (!items.length) return <p className="text-sm text-slate-500">{t("followups.none")}</p>;
+  if (!items.length) return <p className="text-sm text-slate-600">{t("followups.none")}</p>;
   return (
     <ul className="space-y-2">
       {items.map((e) => (
@@ -28,7 +28,7 @@ export function EscalationList({ items, actions = false }: { items: EscalationVi
                   <Link className="text-navy underline" to={`/child/${e.child_id}`}>{pick(e.name_hi ?? "", e.name_en ?? "") || e.child_id}</Link>
                   {" "}· {e.awc} · {e.age_hours.toFixed(0)} h · → {e.to_roles.join(", ")}
                 </p>
-                {e.note && <p className="text-xs text-slate-500">“{e.note}”</p>}
+                {e.note && <p className="text-xs text-slate-600">“{e.note}”</p>}
               </div>
               <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold uppercase">{e.status}</span>
             </div>

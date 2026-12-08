@@ -29,5 +29,5 @@ export function CentreMap({ centres, height = 320 }: { centres: CentreRow[]; hei
     map.fitBounds(L.latLngBounds(pts), { padding: [24, 24] });
     return () => { map.remove(); };
   }, [centres, nav]);
-  return <div ref={el} style={{ height }} className="z-0 w-full overflow-hidden rounded-2xl ring-1 ring-slate-200" role="img" aria-label="map of centres" />;
+  return <div ref={el} style={{ height }} className="z-0 w-full overflow-hidden rounded-2xl ring-1 ring-slate-200" role="region" aria-label="map of centres" />;
 }

@@ -1,6 +1,7 @@
 // Language, text size, voice service, offline readiness, outbox, install, clear device data, log out.
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Button, Card, Icon } from "../../components/ui";
 import { api } from "../../lib/api/client";
 import { FONT_SIZES, useI18n } from "../../lib/i18n/i18n";
@@ -27,6 +28,7 @@ export function Settings() {
   return (
     <div className="space-y-3">
       <h2 className="text-xl font-bold">{t("settings.title")}</h2>
+      <Link to="/review" className="tap flex items-center rounded-xl bg-white p-3 font-semibold text-navy ring-1 ring-slate-200">{t("settings.review")}</Link>
       <Card className="space-y-3">
         <div>
           <p className="text-sm font-semibold">{t("settings.lang")}</p>
@@ -63,7 +65,7 @@ export function Settings() {
             {outbox.data!.map((r) => (
               <li key={r.client_id} className="flex justify-between gap-2">
                 <span>{r.kind} · {r.child_id ?? r.measurement_id ?? r.action_id}</span>
-                <span className={r.status === "failed" ? "text-tier-red" : "text-slate-500"} title={r.error}>{r.status}{r.tries ? ` · ${r.tries}` : ""}</span>
+                <span className={r.status === "failed" ? "text-tier-red" : "text-slate-600"} title={r.error}>{r.status}{r.tries ? ` · ${r.tries}` : ""}</span>
               </li>
             ))}
           </ul>
@@ -76,7 +78,7 @@ export function Settings() {
         </Button>
         <Button variant="danger" className="w-full" onClick={logout}>{t("nav.logout")}</Button>
       </Card>
-      <p className="text-center text-xs text-slate-500">{t("app.synthetic_short")}</p>
+      <p className="text-center text-xs text-slate-600">{t("app.synthetic_short")}</p>
     </div>
   );
 }

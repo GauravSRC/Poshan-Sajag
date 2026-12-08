@@ -18,7 +18,9 @@ class Settings(BaseSettings):
     # blank variables (easy to create in a hosting dashboard) fall back to the defaults
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True)
 
-    app_env: str = "dev"
+    app_env: str = "dev"                # dev | demo | production
+    demo_mode: bool = True              # demo login, demo reset and failure switches; off in production
+    allow_external_llm: bool = False    # production only: explicit opt-in to an external LLM
     demo_today: date = date(2026, 12, 8)
     database_url: str = "sqlite:///./poshan.db"
     jwt_secret: str = "dev-only-insecure-jwt-secret-change-me-in-production"
@@ -37,7 +39,20 @@ class Settings(BaseSettings):
     openai_compat_model: str = ""
     llm_timeout_s: float = 8.0
 
-    voice_provider_order: str = "sarvam,bhashini,browser"
+    # the server walks this list until "browser", which hands over to the device; entries after it are
+    # never reached by a live request, so the trailing mock cannot answer a real user by accident
+    voice_provider_order: str = "gnani,sarvam,browser,mock"
+    gnani_api_key: str = ""
+    gnani_stt_model: str = "prisma-v3.0"
+    gnani_tts_model: str = "timbre-v3.0"
+    gnani_tts_voice: str = "Shivani"
+    asr_budget_s: float = 7.5     # all server speech providers together; the app gives up at 8 s
+    tts_budget_s: float = 7.5
+    answer_budget_s: float = 13.0  # the app gives up at 15 s
+    provider_daily_budget_inr: float = 200.0
+    provider_host_allowlist: str = (
+        "api.vachana.ai,api.sarvam.ai,meity-auth.ulcacontrib.org,dhruva-api.bhashini.gov.in,"
+        "api.anthropic.com,generativelanguage.googleapis.com,api.groq.com,openrouter.ai,api.openai.com")
     sarvam_api_key: str = ""
     sarvam_stt_model: str = "saaras:v3"
     sarvam_tts_model: str = "bulbul:v3"
@@ -45,6 +60,9 @@ class Settings(BaseSettings):
     bhashini_user_id: str = ""
     bhashini_ulca_api_key: str = ""
     bhashini_pipeline_id: str = "64392f96daac500b55c543cd"
+
+    db_pool_size: int | None = None           # unset: sized from api_threads
+    db_disable_prepared: bool = False         # always on for "-pooler" hosts
 
     max_request_bytes: int = 2_000_000
     api_threads: int = 8          # concurrent sync handlers; bounds memory on a 512 MB instance
@@ -65,6 +83,14 @@ class Settings(BaseSettings):
     @property
     def origins(self) -> list[str]:
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() in ("prod", "production")
+
+    @property
+    def provider_hosts(self) -> set[str]:
+        return {h.strip().lower() for h in self.provider_host_allowlist.split(",") if h.strip()}
 
     @property
     def voice_order(self) -> list[str]:

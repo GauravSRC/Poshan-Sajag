@@ -1,6 +1,6 @@
 """Anthropic Messages API provider (official SDK), with JSON-schema structured output.
 
-Timeout LLM_TIMEOUT_S (default 8 s) and one SDK retry; any failure raises LLMError and the caller falls
+One SDK retry, each attempt at most half of ANSWER_BUDGET_S; any failure raises LLMError and the caller falls
 back to the templated answer. The SDK is imported lazily so it never loads unless this provider is chosen.
 """
 
@@ -24,7 +24,8 @@ def _get_client() -> Any:
             import anthropic
 
             s = get_settings()
-            _client = anthropic.Anthropic(api_key=s.anthropic_api_key, timeout=s.llm_timeout_s, max_retries=1)
+            _client = anthropic.Anthropic(api_key=s.anthropic_api_key,
+                                          timeout=min(s.llm_timeout_s, s.answer_budget_s / 2), max_retries=1)
         return _client
 
 
