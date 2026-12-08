@@ -20,11 +20,18 @@ fully deterministic. Configuration: [`config.yaml`](../backend/poshan/synth/conf
   LMS formula used by the `anthro` package (`W = M·(1+L·S·z)^(1/L)`, with the SD23 extension
   beyond ±3 SD), so every generated reading round-trips to its intended z-score.
 - **Latent WHZ** = child mean (vulnerability) + age effect + mean-reverting AR(1) + shocks:
-  - illness episodes (diarrhoea / ARI) with a seasonal hazard peaking Jul–Sep, each −0.3 to −0.8 z,
-    decaying 18%/week (partial recovery over 4–8 weeks);
-  - missed take-home ration (6–36 months) adds a downward drift for 4 weeks; misses are persistent
-    (a household that missed once is more likely to miss again);
+  - illness episodes (diarrhoea / ARI) with a seasonal hazard peaking Jul–Sep, each −0.3 to −0.8 z
+    in total, **building up over the 3 weeks after onset**;
+  - missed take-home ration (6–36 months) adds a downward drift of −0.06 z/week for **8 weeks**;
+    misses are persistent (a household that missed once is more likely to miss again);
+  - lean-season drift (−0.035 z/week, Jun–Sep) for food-insecure households;
+  - shocks recover slowly: 10% of the accumulated deficit per week (half-life ≈ 6.6 weeks);
   - household vulnerability: food insecurity, sibling SAM history, seasonal migration, low birth weight.
+
+**These mechanisms and their sizes are assumptions of the simulation, not measured effects.** The
+forecaster's ability to use missed rations or illness reports ahead of the next weighing exists on
+this data because these mechanisms were simulated; whether they hold, and how strongly, must be
+measured on real data in a pilot (see [MODEL_CARD.md](MODEL_CARD.md)).
 
 ### Measurements
 - Monthly growth monitoring on a fixed day per centre; ~9% of visits missed (more when ill or away).
@@ -63,11 +70,11 @@ Values from [`artifacts/data/summary.json`](../backend/artifacts/data/summary.js
 
 | Indicator | Synthetic block | Target band |
 |---|---|---|
-| Wasting (WHZ < −2) | **19.5%** | 15–20% |
-| Severe wasting (WHZ < −3) | **3.5%** | 3–5% |
-| Stunting (HAZ < −2) | **29.3%** | ≈30% |
+| Wasting (WHZ < −2) | **19.1%** | 15–20% |
+| Severe wasting (WHZ < −3) | **4.6%** | 3–5% |
+| Stunting (HAZ < −2) | **30.5%** | ≈30% |
 | Children enrolled at `DEMO_TODAY` | 1,257 | ≈1,200 |
-| Growth measurements | 16,568 | — |
+| Growth measurements | 16,453 | — |
 
 The target bands were chosen to sit near published Uttar Pradesh figures: NFHS-6 (2023–24) reports
 19.2% of UP children under five as wasted and 31.5% as stunted (NFHS-6 State Fact Sheet, Uttar
@@ -76,24 +83,29 @@ Pradesh, MoHFW/IIPS). The synthetic block is not a model of any real block.
 ## Data-quality guard on the synthetic block
 
 From [`artifacts/evidence/dq.json`](../backend/artifacts/evidence/dq.json):
-- The guard flags **95.4%** of the 217 injected gross errors (unit slips 67/67, implausible drops
-  122/129, digit swaps 18/21).
-- 3 of 16,351 clean readings (0.02%) were blocked.
-- Centre data-quality score (last 90 days): AWC-07 96%; AWC-12 71% with the heaping flag
-  (69.8% of weights end in .0/.5 vs ≈20% expected).
+- The guard flags **91.3%** of the 206 injected gross errors (unit slips 76/78, implausible drops
+  95/108, digit swaps 17/20); 13 of the 18 misses are implausible drops.
+- 13 of 16,247 clean readings (0.08%) were blocked. A block only asks for a re-weigh; it never
+  withholds a service.
+- Centre data-quality score (last 90 days): AWC-07 94%; AWC-12 69% with the heaping flag
+  (74.2% of weights end in .0/.5 vs ≈20% expected).
 
 ## Scripted demo cases (all fictional)
 
 | Child | Centre | Situation at `DEMO_TODAY` |
 |---|---|---|
 | प्रिया Priya, F, 2 y | AWC-07 | WHZ −3.27, MUAC 112 mm (SAM); appetite test failed today |
-| आरव Aarav, M, 13 m | AWC-07 | 8.0 kg for 3 months, WHZ −1.58; THR missed in the last 2 cycles; elder sister treated for SAM in 2024 |
-| सना Sana, F, 11 m | AWC-07 | Diarrhoea reported by ASHA last week; WHZ −0.71 → −1.76 |
+| आरव Aarav, M, 13 m | AWC-07 | 8.0 kg for 3 months, WHZ −1.57; THR missed in the last 2 cycles; elder sister treated for SAM in 2024 |
+| सना Sana, F, 11 m | AWC-07 | WHZ falling −0.7 → −1.2 over three months; diarrhoea reported by ASHA last week, after her last weighing |
 | अनन्या Ananya, F, 4 y | AWC-07 | Absent from hot-cooked meals for the last 8 working days |
 | कबीर Kabir, M, 9 m | AWC-07 | 8.4 kg last month; the demo logs 7.2 kg (re-weigh prompt), then 8.5 kg |
 | दीपक Deepak, M, 18 m | AWC-15 | SAM, appetite test failed; NRC referral pending 52 h (escalated) |
 
-The demo centre AWC-07 is curated so that these scripted children are its only acute cases.
+The demo centre AWC-07 is curated so that these scripted children are its only acute or rising
+cases: for its other children the latent WHZ recovers to at least −1.0 over the 90 days before the
+last 120 days and stays there, recent readings use low measurement noise (calibrated equipment), and
+infants are not stunted enough to trip the under-6-month flag. This keeps the demo list stable; it
+is documented here because it makes AWC-07 healthier than the rest of the block.
 
 ## Reproduce
 
@@ -104,17 +116,25 @@ python -m poshan.pipeline.build_all      # from backend/, with requirements-pipe
 ## Child-360 linkage on the synthetic block
 
 From [`artifacts/evidence/linkage.json`](../backend/artifacts/evidence/linkage.json) (Splink 4,
-DuckDB; 6,677 source records from 5 systems):
+DuckDB; 6,642 source records from 5 systems):
 
 | Metric | Value |
 |---|---|
 | Pairwise precision at the auto-link threshold (≥ 0.95) | **0.998** |
-| Pairwise recall at the auto-link threshold | 0.984 |
-| F1 after clustering | 0.993 |
+| Pairwise recall at the auto-link threshold | 0.985 |
+| F1 after clustering | 0.995 |
 | Cluster purity | 0.997 |
-| Uncertain pairs sent to worker review (0.60–0.95) | 49, of which 40 are true matches |
+| Uncertain pairs sent to worker review (0.60–0.95) | 22 |
 
 Linkage design notes: Devanagari names are transliterated (OPTITRANS-based) and reduced to a Hindi
 phonetic key (vowel length, w/v, sh/s, schwa deletion), so Aarav, Arav and आरव share the key `arav`.
 Mother's name, father's name and family phone are modelled as **one** household comparison: they
 are shared by siblings, and treating them as independent evidence merged siblings in an early run.
+
+## Forecaster training data
+
+Weekly snapshots (Mondays) for every eligible child (6–59 months, not MAM/SAM, at least 2 valid
+readings in 120 days), labelled with a validated MAM/SAM reading in the next 60 days. Splits:
+out-of-time (train to 5 Jul 2026, validation to 16 Aug 2026, test to 9 Oct 2026, the last date
+with a complete outcome window) and out-of-AWC (AWC-04, 09, 14, 19 never seen in training).
+Results, baselines and limitations: [MODEL_CARD.md](MODEL_CARD.md).

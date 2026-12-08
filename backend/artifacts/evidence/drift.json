@@ -1,0 +1,293 @@
+{
+ "synthetic": true,
+ "method": "PSI, training deciles + missing bin; <0.10 stable, 0.10-0.25 watch, >0.25 investigate",
+ "reference": {
+  "window": "2025-12-15 to 2026-06-29",
+  "snapshots": 16418
+ },
+ "current": {
+  "window": "2026-11-11 to 2026-12-08",
+  "snapshots": 2982
+ },
+ "features": [
+  {
+   "feature": "month_sin",
+   "model_input": false,
+   "psi": 10.05,
+   "status": "investigate",
+   "seasonal": true,
+   "ref_mean": 0.562,
+   "cur_mean": -0.773,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "month_cos",
+   "model_input": false,
+   "psi": 4.3326,
+   "status": "investigate",
+   "seasonal": true,
+   "ref_mean": 0.167,
+   "cur_mean": 0.593,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "days_since_illness",
+   "model_input": true,
+   "psi": 0.1184,
+   "status": "watch",
+   "seasonal": false,
+   "ref_mean": 280.852,
+   "cur_mean": 271.743,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "months_flat",
+   "model_input": true,
+   "psi": 0.0482,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.447,
+   "cur_mean": 0.419,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "whz_slope_120",
+   "model_input": true,
+   "psi": 0.0456,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.061,
+   "cur_mean": 0.017,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "hcm_attendance_4w",
+   "model_input": true,
+   "psi": 0.0348,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.825,
+   "cur_mean": 0.794,
+   "ref_missing": 0.58,
+   "cur_missing": 0.586
+  },
+  {
+   "feature": "wt_velocity_ratio",
+   "model_input": true,
+   "psi": 0.0323,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 1.134,
+   "cur_mean": 1.153,
+   "ref_missing": 0.002,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "waz",
+   "model_input": true,
+   "psi": 0.0283,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": -1.382,
+   "cur_mean": -1.427,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "whz",
+   "model_input": true,
+   "psi": 0.0279,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": -0.77,
+   "cur_mean": -0.871,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "muacz",
+   "model_input": true,
+   "psi": 0.0269,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": -0.695,
+   "cur_mean": -0.78,
+   "ref_missing": 0.262,
+   "cur_missing": 0.258
+  },
+  {
+   "feature": "whz_slope_60",
+   "model_input": true,
+   "psi": 0.0223,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.085,
+   "cur_mean": 0.072,
+   "ref_missing": 0.118,
+   "cur_missing": 0.149
+  },
+  {
+   "feature": "days_since_measure",
+   "model_input": true,
+   "psi": 0.0124,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 17.079,
+   "cur_mean": 18.201,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "muac_mm",
+   "model_input": true,
+   "psi": 0.0112,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 146.241,
+   "cur_mean": 145.357,
+   "ref_missing": 0.262,
+   "cur_missing": 0.258
+  },
+  {
+   "feature": "age_months",
+   "model_input": true,
+   "psi": 0.007,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 32.835,
+   "cur_mean": 32.926,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "haz",
+   "model_input": true,
+   "psi": 0.0058,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": -1.498,
+   "cur_mean": -1.46,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "hh_size",
+   "model_input": true,
+   "psi": 0.0039,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 6.626,
+   "cur_mean": 6.691,
+   "ref_missing": 0.082,
+   "cur_missing": 0.086
+  },
+  {
+   "feature": "lbw",
+   "model_input": true,
+   "psi": 0.0019,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.184,
+   "cur_mean": 0.156,
+   "ref_missing": 0.137,
+   "cur_missing": 0.152
+  },
+  {
+   "feature": "thr_missed_3",
+   "model_input": true,
+   "psi": 0.0006,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.219,
+   "cur_mean": 0.212,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "vaccines_overdue",
+   "model_input": true,
+   "psi": 0.0003,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.289,
+   "cur_mean": 0.296,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "thr_missed_consecutive",
+   "model_input": true,
+   "psi": 0.0,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.133,
+   "cur_mean": 0.129,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "illness_since_measure",
+   "model_input": true,
+   "psi": 0.0,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.022,
+   "cur_mean": 0.018,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "sibling_sam",
+   "model_input": true,
+   "psi": 0.0,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.067,
+   "cur_mean": 0.064,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "migration",
+   "model_input": true,
+   "psi": 0.0,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.067,
+   "cur_mean": 0.063,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "monsoon",
+   "model_input": true,
+   "psi": 0.0,
+   "status": "stable",
+   "seasonal": true,
+   "ref_mean": 0.0,
+   "cur_mean": 0.0,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  },
+  {
+   "feature": "dq_issues_120d",
+   "model_input": true,
+   "psi": 0.0,
+   "status": "stable",
+   "seasonal": false,
+   "ref_mean": 0.093,
+   "cur_mean": 0.121,
+   "ref_missing": 0.0,
+   "cur_missing": 0.0
+  }
+ ],
+ "non_seasonal_inputs_needing_attention": [
+  "days_since_illness"
+ ],
+ "note": "Seasonal features move by design (training covers Dec-Jul, the current window is Nov-Dec). Retraining is triggered by sustained drift in non-seasonal inputs or a drop in calibration on newly labelled weeks."
+}

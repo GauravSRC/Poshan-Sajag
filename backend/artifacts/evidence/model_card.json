@@ -1,0 +1,501 @@
+{
+ "name": "Poshan Sajag 60-day wasting-risk forecaster",
+ "version": "ps-risk-2026.12-1",
+ "date": "2026-12-08",
+ "synthetic": true,
+ "intended_use": [
+  "Rank children aged 6-59 months who are not yet MAM/SAM by their chance of becoming MAM/SAM in the next 60 days, so an Anganwadi worker can visit the few children who most need a visit this week.",
+  "Give the top reasons (from the model's own contributions) and route to one protocol action."
+ ],
+ "out_of_scope": [
+  "Not a diagnosis. SAM/MAM status always comes from WHO 2023 cut-offs (rules), never from the model.",
+  "Never a gate: no ration, meal, referral or service may be withheld or delayed because of a score.",
+  "Not for children under 6 months or over 59 months, or children already MAM/SAM.",
+  "Not validated on real data; field use needs a supervised pilot first."
+ ],
+ "model": {
+  "type": "LightGBM gradient-boosted trees, binary objective, monotone constraints (basic method)",
+  "features": [
+   "whz",
+   "waz",
+   "haz",
+   "muacz",
+   "muac_mm",
+   "whz_slope_60",
+   "whz_slope_120",
+   "wt_velocity_ratio",
+   "months_flat",
+   "thr_missed_3",
+   "thr_missed_consecutive",
+   "hcm_attendance_4w",
+   "days_since_illness",
+   "illness_since_measure",
+   "lbw",
+   "vaccines_overdue",
+   "hh_size",
+   "sibling_sam",
+   "migration",
+   "monsoon",
+   "age_months",
+   "dq_issues_120d",
+   "days_since_measure"
+  ],
+  "not_inputs": [
+   "sex",
+   "social_group",
+   "month_sin",
+   "month_cos"
+  ],
+  "monotone": {
+   "whz": -1,
+   "waz": -1,
+   "muacz": -1,
+   "muac_mm": -1,
+   "whz_slope_60": -1,
+   "whz_slope_120": -1,
+   "wt_velocity_ratio": -1,
+   "months_flat": 1,
+   "thr_missed_3": 1,
+   "thr_missed_consecutive": 1,
+   "days_since_illness": -1,
+   "illness_since_measure": 1,
+   "lbw": 1,
+   "sibling_sam": 1,
+   "migration": 1
+  },
+  "calibration": "centred isotonic regression on the out-of-time validation window, stored as breakpoints",
+  "thresholds": {
+   "rising": 0.213,
+   "watch": 0.117,
+   "uncertainty_band": 0.05
+  },
+  "boost_rounds": 94
+ },
+ "data": {
+  "source": "Synthetic block of 20 Anganwadi centres (see docs/DATA.md); no real child data",
+  "label": "first validated MAM/SAM reading within 60 days after the snapshot date",
+  "splits": {
+   "train_end": "2026-07-05",
+   "val_end": "2026-08-16",
+   "test_end": "2026-10-09",
+   "held_out_awcs": [
+    "AWC-04",
+    "AWC-09",
+    "AWC-14",
+    "AWC-19"
+   ]
+  },
+  "n": {
+   "heldout_train": 3916,
+   "heldout_val": 828,
+   "live": 0,
+   "test": 5754,
+   "train": 16418,
+   "val": 3519
+  },
+  "positive_rate": {
+   "heldout_train": 0.1009,
+   "heldout_val": 0.1389,
+   "test": 0.1154,
+   "train": 0.0982,
+   "val": 0.1165
+  }
+ },
+ "metrics": {
+  "snapshot": {
+   "validation (calibration fit)": {
+    "B2": {
+     "n": 3519,
+     "positives": 410,
+     "prevalence": 0.1165,
+     "auroc": 0.8817,
+     "auprc": 0.526,
+     "brier": 0.074,
+     "ece_15": 0.0231,
+     "top5": {
+      "k": 5,
+      "precision_at_k": 0.45,
+      "recall_at_capacity": 0.5268,
+      "awc_weeks": 96
+     },
+     "at_rising_threshold": {
+      "threshold": 0.213,
+      "flag_rate": 0.2055,
+      "precision": 0.4025,
+      "recall": 0.7098
+     }
+    },
+    "B1": {
+     "n": 3519,
+     "positives": 410,
+     "prevalence": 0.1165,
+     "auroc": 0.867,
+     "auprc": 0.5026,
+     "brier": 0.0767,
+     "ece_15": 0.012,
+     "top5": {
+      "k": 5,
+      "precision_at_k": 0.4146,
+      "recall_at_capacity": 0.4854,
+      "awc_weeks": 96
+     },
+     "at_rising_threshold": {
+      "threshold": 0.255,
+      "flag_rate": 0.1702,
+      "precision": 0.4007,
+      "recall": 0.5854
+     }
+    },
+    "B0": {
+     "note": "flags only children already MAM/SAM; every snapshot here is not yet MAM/SAM, so it flags none of them",
+     "recall_at_capacity": 0.0
+    }
+   },
+   "test: out-of-time, AWCs seen in training": {
+    "B2": {
+     "n": 4642,
+     "positives": 569,
+     "prevalence": 0.1226,
+     "auroc": 0.8717,
+     "auprc": 0.5196,
+     "brier": 0.0795,
+     "ece_15": 0.0216,
+     "top5": {
+      "k": 5,
+      "precision_at_k": 0.4531,
+      "recall_at_capacity": 0.5097,
+      "awc_weeks": 128
+     },
+     "at_rising_threshold": {
+      "threshold": 0.213,
+      "flag_rate": 0.2148,
+      "precision": 0.4022,
+      "recall": 0.7047
+     }
+    },
+    "B1": {
+     "n": 4642,
+     "positives": 569,
+     "prevalence": 0.1226,
+     "auroc": 0.8673,
+     "auprc": 0.5198,
+     "brier": 0.0808,
+     "ece_15": 0.0202,
+     "top5": {
+      "k": 5,
+      "precision_at_k": 0.4563,
+      "recall_at_capacity": 0.5132,
+      "awc_weeks": 128
+     },
+     "at_rising_threshold": {
+      "threshold": 0.255,
+      "flag_rate": 0.181,
+      "precision": 0.4298,
+      "recall": 0.6344
+     }
+    },
+    "B0": {
+     "note": "flags only children already MAM/SAM; every snapshot here is not yet MAM/SAM, so it flags none of them",
+     "recall_at_capacity": 0.0
+    }
+   },
+   "test: out-of-time, held-out AWCs": {
+    "B2": {
+     "n": 1112,
+     "positives": 95,
+     "prevalence": 0.0854,
+     "auroc": 0.9175,
+     "auprc": 0.5077,
+     "brier": 0.0656,
+     "ece_15": 0.0733,
+     "top5": {
+      "k": 5,
+      "precision_at_k": 0.4,
+      "recall_at_capacity": 0.6737,
+      "awc_weeks": 32
+     },
+     "at_rising_threshold": {
+      "threshold": 0.213,
+      "flag_rate": 0.259,
+      "precision": 0.3021,
+      "recall": 0.9158
+     }
+    },
+    "B1": {
+     "n": 1112,
+     "positives": 95,
+     "prevalence": 0.0854,
+     "auroc": 0.8979,
+     "auprc": 0.492,
+     "brier": 0.071,
+     "ece_15": 0.0722,
+     "top5": {
+      "k": 5,
+      "precision_at_k": 0.3188,
+      "recall_at_capacity": 0.5368,
+      "awc_weeks": 32
+     },
+     "at_rising_threshold": {
+      "threshold": 0.255,
+      "flag_rate": 0.2032,
+      "precision": 0.3142,
+      "recall": 0.7474
+     }
+    },
+    "B0": {
+     "note": "flags only children already MAM/SAM; every snapshot here is not yet MAM/SAM, so it flags none of them",
+     "recall_at_capacity": 0.0
+    }
+   },
+   "held-out AWCs, training period": {
+    "B2": {
+     "n": 4744,
+     "positives": 510,
+     "prevalence": 0.1075,
+     "auroc": 0.9104,
+     "auprc": 0.5667,
+     "brier": 0.0668,
+     "ece_15": 0.0376,
+     "top5": {
+      "k": 5,
+      "precision_at_k": 0.4609,
+      "recall_at_capacity": 0.6235,
+      "awc_weeks": 138
+     },
+     "at_rising_threshold": {
+      "threshold": 0.213,
+      "flag_rate": 0.2519,
+      "precision": 0.3607,
+      "recall": 0.8451
+     }
+    },
+    "B1": {
+     "n": 4744,
+     "positives": 510,
+     "prevalence": 0.1075,
+     "auroc": 0.9105,
+     "auprc": 0.5855,
+     "brier": 0.0654,
+     "ece_15": 0.0307,
+     "top5": {
+      "k": 5,
+      "precision_at_k": 0.4609,
+      "recall_at_capacity": 0.6235,
+      "awc_weeks": 138
+     },
+     "at_rising_threshold": {
+      "threshold": 0.255,
+      "flag_rate": 0.2011,
+      "precision": 0.4057,
+      "recall": 0.7588
+     }
+    },
+    "B0": {
+     "note": "flags only children already MAM/SAM; every snapshot here is not yet MAM/SAM, so it flags none of them",
+     "recall_at_capacity": 0.0
+    }
+   }
+  },
+  "events": {
+   "window": {
+    "onsets_from": "2026-09-04",
+    "onsets_to": "2026-12-08",
+    "lookback_days": 60,
+    "onsets": 151,
+    "onsets_in_held_out_awcs": 22
+   },
+   "B0": {
+    "n": 151,
+    "median_lead_days": 0.0,
+    "mean_lead_days": 0.0,
+    "pct_flagged_ge30d": 0.0,
+    "pct_flagged_before_onset": 0.0
+   },
+   "B1": {
+    "n": 151,
+    "median_lead_days": 26.0,
+    "mean_lead_days": 26.4,
+    "pct_flagged_ge30d": 0.3841,
+    "pct_flagged_before_onset": 0.6755
+   },
+   "B2": {
+    "n": 151,
+    "median_lead_days": 28.0,
+    "mean_lead_days": 28.3,
+    "pct_flagged_ge30d": 0.4106,
+    "pct_flagged_before_onset": 0.7616
+   },
+   "ci95_bootstrap_awcs": {
+    "B0.median_lead_days": [
+     0.0,
+     0.0
+    ],
+    "B0.pct_flagged_ge30d": [
+     0.0,
+     0.0
+    ],
+    "B1.median_lead_days": [
+     24.0,
+     28.0
+    ],
+    "B1.pct_flagged_ge30d": [
+     0.3256,
+     0.4574
+    ],
+    "B2.median_lead_days": [
+     26.0,
+     29.0
+    ],
+    "B2.pct_flagged_ge30d": [
+     0.3406,
+     0.4783
+    ],
+    "B2_minus_B1.pct_flagged_ge30d": [
+     -0.038,
+     0.0891
+    ],
+    "B2_minus_B1.mean_lead_days": [
+     -0.7931,
+     4.2016
+    ]
+   },
+   "held_out_awcs_only": {
+    "B1": {
+     "n": 22,
+     "median_lead_days": 26.0,
+     "mean_lead_days": 26.4,
+     "pct_flagged_ge30d": 0.3636,
+     "pct_flagged_before_onset": 0.6818
+    },
+    "B2": {
+     "n": 22,
+     "median_lead_days": 28.0,
+     "mean_lead_days": 28.0,
+     "pct_flagged_ge30d": 0.4091,
+     "pct_flagged_before_onset": 0.7727
+    }
+   }
+  },
+  "monotonicity_violations": 0
+ },
+ "fairness": {
+  "sex": {
+   "recall_by_group": {
+    "F": 0.6934,
+    "M": 0.781
+   },
+   "recall_gap": 0.0876,
+   "recall_gap_ci95": [
+    0.0081,
+    0.2301
+   ],
+   "meets_target": false,
+   "explanation": "Gap of 8.8 points exceeds the 5-point target (95% CI 0.8-23.0 points; the interval is wide because cases are few). Children who went on to MAM/SAM started from mean WHZ -1.65 in group F vs -1.76 in group M. Share of those outcomes met by MUAC alone (fixed 125 mm cut-off): F 7%, M 1%. The attribute is not a model input. Next step: re-check the gap on real pilot data and review the cut-off with programme officers before changing anything.",
+   "unlinked": null
+  },
+  "social_group": {
+   "recall_by_group": {
+    "A": 0.7273,
+    "B": 0.6853,
+    "C": 0.7806
+   },
+   "recall_gap": 0.0953,
+   "recall_gap_ci95": [
+    0.027,
+    0.3065
+   ],
+   "meets_target": false,
+   "explanation": "Gap of 9.5 points exceeds the 5-point target (95% CI 2.7-30.6 points; the interval is wide because cases are few). Children who went on to MAM/SAM started from mean WHZ -1.7 in group B vs -1.78 in group C. Share of those outcomes met by MUAC alone (fixed 125 mm cut-off): A 6%, B 1%, C 0%. The attribute is not a model input. Next step: re-check the gap on real pilot data and review the cut-off with programme officers before changing anything.",
+   "unlinked": {
+    "n": 468,
+    "recall": 0.8136
+   }
+  }
+ },
+ "drift": {
+  "non_seasonal_inputs_needing_attention": [
+   "days_since_illness"
+  ],
+  "top": [
+   {
+    "feature": "month_sin",
+    "model_input": false,
+    "psi": 10.05,
+    "status": "investigate",
+    "seasonal": true,
+    "ref_mean": 0.562,
+    "cur_mean": -0.773,
+    "ref_missing": 0.0,
+    "cur_missing": 0.0
+   },
+   {
+    "feature": "month_cos",
+    "model_input": false,
+    "psi": 4.3326,
+    "status": "investigate",
+    "seasonal": true,
+    "ref_mean": 0.167,
+    "cur_mean": 0.593,
+    "ref_missing": 0.0,
+    "cur_missing": 0.0
+   },
+   {
+    "feature": "days_since_illness",
+    "model_input": true,
+    "psi": 0.1184,
+    "status": "watch",
+    "seasonal": false,
+    "ref_mean": 280.852,
+    "cur_mean": 271.743,
+    "ref_missing": 0.0,
+    "cur_missing": 0.0
+   },
+   {
+    "feature": "months_flat",
+    "model_input": true,
+    "psi": 0.0482,
+    "status": "stable",
+    "seasonal": false,
+    "ref_mean": 0.447,
+    "cur_mean": 0.419,
+    "ref_missing": 0.0,
+    "cur_missing": 0.0
+   },
+   {
+    "feature": "whz_slope_120",
+    "model_input": true,
+    "psi": 0.0456,
+    "status": "stable",
+    "seasonal": false,
+    "ref_mean": 0.061,
+    "cur_mean": 0.017,
+    "ref_missing": 0.0,
+    "cur_missing": 0.0
+   }
+  ]
+ },
+ "backtest": {
+  "onsets_flagged_before_onset": "76% vs 0% today",
+  "onsets_flagged_30_days_early": "41% vs 0% today",
+  "median_lead_days": "28 days vs 0 today",
+  "extra_visits_per_awc_week": 5.0
+ },
+ "limitations": [
+  "All metrics are measured on synthetic data generated with assumed mechanisms (missed rations, illness, lean season, migration); they validate the pipeline, not real-world performance.",
+  "On this data the full model's lead-time gain over a growth-only model is modest and its 95% interval (-3.8 to 8.9 points) includes zero; whether non-growth signals add lift must be measured on real data.",
+  "Held-out centres are less well calibrated (ECE 0.073 vs 0.023 on validation); calibration should be refitted per district in a pilot.",
+  "Recall gaps exceed the 5-point target for: sex, social_group (see Fairness); the intervals are wide because cases are few.",
+  "Feature definitions assume monthly growth monitoring and timely data entry in source systems."
+ ],
+ "safety": [
+  "Safety rules (WHO 2023 SAM/MAM, oedema, under-6-month flag) run first and are never overridden.",
+  "Abstains with 'डेटा कम — दोबारा मापें' when there are fewer than 2 valid readings in 120 days or the newest reading failed the data-quality guard.",
+  "Flags for supervisor review when the probability is within ±0.05 of the rising cut-off and the contributions pull in opposite directions.",
+  "AI ranking can be switched off live (AI_RANKING=false); the list then falls back to rules and overdue items."
+ ],
+ "monitoring": [
+  "Weekly: PSI per feature against the training window (Responsible-AI centre).",
+  "Monthly, once outcomes are known: calibration (ECE) and recall at the rising cut-off overall and by sex, social group and AWC.",
+  "Retrain when non-seasonal drift persists for 4 weeks or ECE on new labelled weeks exceeds 0.05."
+ ]
+}

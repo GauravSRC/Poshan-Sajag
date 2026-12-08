@@ -1,0 +1,1033 @@
+{
+ "synthetic": true,
+ "note": "Measured on synthetic data: validates the pipeline; not real-world performance.",
+ "model_version": "ps-risk-2026.12-1",
+ "generated_for": "2026-12-08",
+ "horizon_days": 60,
+ "splits": {
+  "train_end": "2026-07-05",
+  "val_end": "2026-08-16",
+  "test_end": "2026-10-09",
+  "held_out_awcs": [
+   "AWC-04",
+   "AWC-09",
+   "AWC-14",
+   "AWC-19"
+  ],
+  "val_from": "2026-07-06",
+  "val_to": "2026-08-16"
+ },
+ "thresholds": {
+  "B2": {
+   "rising": 0.213,
+   "watch": 0.117,
+   "uncertainty_band": 0.05
+  },
+  "B1": {
+   "rising": 0.255,
+   "watch": 0.117,
+   "uncertainty_band": 0.05
+  }
+ },
+ "snapshot_metrics": {
+  "validation (calibration fit)": {
+   "B2": {
+    "n": 3519,
+    "positives": 410,
+    "prevalence": 0.1165,
+    "auroc": 0.8817,
+    "auprc": 0.526,
+    "brier": 0.074,
+    "ece_15": 0.0231,
+    "top5": {
+     "k": 5,
+     "precision_at_k": 0.45,
+     "recall_at_capacity": 0.5268,
+     "awc_weeks": 96
+    },
+    "at_rising_threshold": {
+     "threshold": 0.213,
+     "flag_rate": 0.2055,
+     "precision": 0.4025,
+     "recall": 0.7098
+    }
+   },
+   "B1": {
+    "n": 3519,
+    "positives": 410,
+    "prevalence": 0.1165,
+    "auroc": 0.867,
+    "auprc": 0.5026,
+    "brier": 0.0767,
+    "ece_15": 0.012,
+    "top5": {
+     "k": 5,
+     "precision_at_k": 0.4146,
+     "recall_at_capacity": 0.4854,
+     "awc_weeks": 96
+    },
+    "at_rising_threshold": {
+     "threshold": 0.255,
+     "flag_rate": 0.1702,
+     "precision": 0.4007,
+     "recall": 0.5854
+    }
+   },
+   "B0": {
+    "note": "flags only children already MAM/SAM; every snapshot here is not yet MAM/SAM, so it flags none of them",
+    "recall_at_capacity": 0.0
+   }
+  },
+  "test: out-of-time, AWCs seen in training": {
+   "B2": {
+    "n": 4642,
+    "positives": 569,
+    "prevalence": 0.1226,
+    "auroc": 0.8717,
+    "auprc": 0.5196,
+    "brier": 0.0795,
+    "ece_15": 0.0216,
+    "top5": {
+     "k": 5,
+     "precision_at_k": 0.4531,
+     "recall_at_capacity": 0.5097,
+     "awc_weeks": 128
+    },
+    "at_rising_threshold": {
+     "threshold": 0.213,
+     "flag_rate": 0.2148,
+     "precision": 0.4022,
+     "recall": 0.7047
+    }
+   },
+   "B1": {
+    "n": 4642,
+    "positives": 569,
+    "prevalence": 0.1226,
+    "auroc": 0.8673,
+    "auprc": 0.5198,
+    "brier": 0.0808,
+    "ece_15": 0.0202,
+    "top5": {
+     "k": 5,
+     "precision_at_k": 0.4563,
+     "recall_at_capacity": 0.5132,
+     "awc_weeks": 128
+    },
+    "at_rising_threshold": {
+     "threshold": 0.255,
+     "flag_rate": 0.181,
+     "precision": 0.4298,
+     "recall": 0.6344
+    }
+   },
+   "B0": {
+    "note": "flags only children already MAM/SAM; every snapshot here is not yet MAM/SAM, so it flags none of them",
+    "recall_at_capacity": 0.0
+   }
+  },
+  "test: out-of-time, held-out AWCs": {
+   "B2": {
+    "n": 1112,
+    "positives": 95,
+    "prevalence": 0.0854,
+    "auroc": 0.9175,
+    "auprc": 0.5077,
+    "brier": 0.0656,
+    "ece_15": 0.0733,
+    "top5": {
+     "k": 5,
+     "precision_at_k": 0.4,
+     "recall_at_capacity": 0.6737,
+     "awc_weeks": 32
+    },
+    "at_rising_threshold": {
+     "threshold": 0.213,
+     "flag_rate": 0.259,
+     "precision": 0.3021,
+     "recall": 0.9158
+    }
+   },
+   "B1": {
+    "n": 1112,
+    "positives": 95,
+    "prevalence": 0.0854,
+    "auroc": 0.8979,
+    "auprc": 0.492,
+    "brier": 0.071,
+    "ece_15": 0.0722,
+    "top5": {
+     "k": 5,
+     "precision_at_k": 0.3188,
+     "recall_at_capacity": 0.5368,
+     "awc_weeks": 32
+    },
+    "at_rising_threshold": {
+     "threshold": 0.255,
+     "flag_rate": 0.2032,
+     "precision": 0.3142,
+     "recall": 0.7474
+    }
+   },
+   "B0": {
+    "note": "flags only children already MAM/SAM; every snapshot here is not yet MAM/SAM, so it flags none of them",
+    "recall_at_capacity": 0.0
+   }
+  },
+  "held-out AWCs, training period": {
+   "B2": {
+    "n": 4744,
+    "positives": 510,
+    "prevalence": 0.1075,
+    "auroc": 0.9104,
+    "auprc": 0.5667,
+    "brier": 0.0668,
+    "ece_15": 0.0376,
+    "top5": {
+     "k": 5,
+     "precision_at_k": 0.4609,
+     "recall_at_capacity": 0.6235,
+     "awc_weeks": 138
+    },
+    "at_rising_threshold": {
+     "threshold": 0.213,
+     "flag_rate": 0.2519,
+     "precision": 0.3607,
+     "recall": 0.8451
+    }
+   },
+   "B1": {
+    "n": 4744,
+    "positives": 510,
+    "prevalence": 0.1075,
+    "auroc": 0.9105,
+    "auprc": 0.5855,
+    "brier": 0.0654,
+    "ece_15": 0.0307,
+    "top5": {
+     "k": 5,
+     "precision_at_k": 0.4609,
+     "recall_at_capacity": 0.6235,
+     "awc_weeks": 138
+    },
+    "at_rising_threshold": {
+     "threshold": 0.255,
+     "flag_rate": 0.2011,
+     "precision": 0.4057,
+     "recall": 0.7588
+    }
+   },
+   "B0": {
+    "note": "flags only children already MAM/SAM; every snapshot here is not yet MAM/SAM, so it flags none of them",
+    "recall_at_capacity": 0.0
+   }
+  }
+ },
+ "reliability_15_bins": {
+  "validation": [
+   {
+    "bin": 0,
+    "lo": 0.0,
+    "hi": 0.0667,
+    "n": 2067,
+    "mean_pred": 0.0114,
+    "observed": 0.0116
+   },
+   {
+    "bin": 1,
+    "lo": 0.0667,
+    "hi": 0.1333,
+    "n": 417,
+    "mean_pred": 0.095,
+    "observed": 0.1631
+   },
+   {
+    "bin": 2,
+    "lo": 0.1333,
+    "hi": 0.2,
+    "n": 265,
+    "mean_pred": 0.1658,
+    "observed": 0.083
+   },
+   {
+    "bin": 3,
+    "lo": 0.2,
+    "hi": 0.2667,
+    "n": 238,
+    "mean_pred": 0.2339,
+    "observed": 0.2395
+   },
+   {
+    "bin": 4,
+    "lo": 0.2667,
+    "hi": 0.3333,
+    "n": 195,
+    "mean_pred": 0.2887,
+    "observed": 0.2615
+   },
+   {
+    "bin": 5,
+    "lo": 0.3333,
+    "hi": 0.4,
+    "n": 38,
+    "mean_pred": 0.3574,
+    "observed": 0.2895
+   },
+   {
+    "bin": 6,
+    "lo": 0.4,
+    "hi": 0.4667,
+    "n": 36,
+    "mean_pred": 0.4362,
+    "observed": 0.3056
+   },
+   {
+    "bin": 7,
+    "lo": 0.4667,
+    "hi": 0.5333,
+    "n": 23,
+    "mean_pred": 0.5085,
+    "observed": 0.2174
+   },
+   {
+    "bin": 8,
+    "lo": 0.5333,
+    "hi": 0.6,
+    "n": 54,
+    "mean_pred": 0.5689,
+    "observed": 0.6481
+   },
+   {
+    "bin": 9,
+    "lo": 0.6,
+    "hi": 0.6667,
+    "n": 59,
+    "mean_pred": 0.6413,
+    "observed": 0.6271
+   },
+   {
+    "bin": 10,
+    "lo": 0.6667,
+    "hi": 0.7333,
+    "n": 96,
+    "mean_pred": 0.6831,
+    "observed": 0.6771
+   },
+   {
+    "bin": 11,
+    "lo": 0.7333,
+    "hi": 0.8,
+    "n": 8,
+    "mean_pred": 0.7807,
+    "observed": 0.875
+   },
+   {
+    "bin": 12,
+    "lo": 0.8,
+    "hi": 0.8667,
+    "n": 9,
+    "mean_pred": 0.8288,
+    "observed": 0.4444
+   },
+   {
+    "bin": 13,
+    "lo": 0.8667,
+    "hi": 0.9333,
+    "n": 9,
+    "mean_pred": 0.9082,
+    "observed": 0.8889
+   },
+   {
+    "bin": 14,
+    "lo": 0.9333,
+    "hi": 1.0,
+    "n": 5,
+    "mean_pred": 0.9977,
+    "observed": 1.0
+   }
+  ],
+  "test": [
+   {
+    "bin": 0,
+    "lo": 0.0,
+    "hi": 0.0667,
+    "n": 3176,
+    "mean_pred": 0.0119,
+    "observed": 0.0116
+   },
+   {
+    "bin": 1,
+    "lo": 0.0667,
+    "hi": 0.1333,
+    "n": 791,
+    "mean_pred": 0.0957,
+    "observed": 0.1024
+   },
+   {
+    "bin": 2,
+    "lo": 0.1333,
+    "hi": 0.2,
+    "n": 416,
+    "mean_pred": 0.1668,
+    "observed": 0.1034
+   },
+   {
+    "bin": 3,
+    "lo": 0.2,
+    "hi": 0.2667,
+    "n": 384,
+    "mean_pred": 0.2313,
+    "observed": 0.2188
+   },
+   {
+    "bin": 4,
+    "lo": 0.2667,
+    "hi": 0.3333,
+    "n": 357,
+    "mean_pred": 0.2946,
+    "observed": 0.2689
+   },
+   {
+    "bin": 5,
+    "lo": 0.3333,
+    "hi": 0.4,
+    "n": 46,
+    "mean_pred": 0.3557,
+    "observed": 0.3913
+   },
+   {
+    "bin": 6,
+    "lo": 0.4,
+    "hi": 0.4667,
+    "n": 51,
+    "mean_pred": 0.4356,
+    "observed": 0.2353
+   },
+   {
+    "bin": 7,
+    "lo": 0.4667,
+    "hi": 0.5333,
+    "n": 34,
+    "mean_pred": 0.5038,
+    "observed": 0.3529
+   },
+   {
+    "bin": 8,
+    "lo": 0.5333,
+    "hi": 0.6,
+    "n": 84,
+    "mean_pred": 0.572,
+    "observed": 0.4881
+   },
+   {
+    "bin": 9,
+    "lo": 0.6,
+    "hi": 0.6667,
+    "n": 113,
+    "mean_pred": 0.6466,
+    "observed": 0.4425
+   },
+   {
+    "bin": 10,
+    "lo": 0.6667,
+    "hi": 0.7333,
+    "n": 229,
+    "mean_pred": 0.6825,
+    "observed": 0.5808
+   },
+   {
+    "bin": 11,
+    "lo": 0.7333,
+    "hi": 0.8,
+    "n": 6,
+    "mean_pred": 0.7692,
+    "observed": 1.0
+   },
+   {
+    "bin": 12,
+    "lo": 0.8,
+    "hi": 0.8667,
+    "n": 8,
+    "mean_pred": 0.8291,
+    "observed": 0.5
+   },
+   {
+    "bin": 13,
+    "lo": 0.8667,
+    "hi": 0.9333,
+    "n": 12,
+    "mean_pred": 0.9232,
+    "observed": 0.5833
+   },
+   {
+    "bin": 14,
+    "lo": 0.9333,
+    "hi": 1.0,
+    "n": 47,
+    "mean_pred": 0.9774,
+    "observed": 0.8511
+   }
+  ]
+ },
+ "event_metrics": {
+  "window": {
+   "onsets_from": "2026-09-04",
+   "onsets_to": "2026-12-08",
+   "lookback_days": 60,
+   "onsets": 151,
+   "onsets_in_held_out_awcs": 22
+  },
+  "primary": "top5_per_awc_week",
+  "B0": {
+   "n": 151,
+   "median_lead_days": 0.0,
+   "mean_lead_days": 0.0,
+   "pct_flagged_ge30d": 0.0,
+   "pct_flagged_before_onset": 0.0
+  },
+  "B1": {
+   "n": 151,
+   "median_lead_days": 26.0,
+   "mean_lead_days": 26.4,
+   "pct_flagged_ge30d": 0.3841,
+   "pct_flagged_before_onset": 0.6755
+  },
+  "B2": {
+   "n": 151,
+   "median_lead_days": 28.0,
+   "mean_lead_days": 28.3,
+   "pct_flagged_ge30d": 0.4106,
+   "pct_flagged_before_onset": 0.7616
+  },
+  "held_out_awcs_only": {
+   "B1": {
+    "n": 22,
+    "median_lead_days": 26.0,
+    "mean_lead_days": 26.4,
+    "pct_flagged_ge30d": 0.3636,
+    "pct_flagged_before_onset": 0.6818
+   },
+   "B2": {
+    "n": 22,
+    "median_lead_days": 28.0,
+    "mean_lead_days": 28.0,
+    "pct_flagged_ge30d": 0.4091,
+    "pct_flagged_before_onset": 0.7727
+   }
+  },
+  "ci95_bootstrap_awcs": {
+   "B0.median_lead_days": [
+    0.0,
+    0.0
+   ],
+   "B0.pct_flagged_ge30d": [
+    0.0,
+    0.0
+   ],
+   "B1.median_lead_days": [
+    24.0,
+    28.0
+   ],
+   "B1.pct_flagged_ge30d": [
+    0.3256,
+    0.4574
+   ],
+   "B2.median_lead_days": [
+    26.0,
+    29.0
+   ],
+   "B2.pct_flagged_ge30d": [
+    0.3406,
+    0.4783
+   ],
+   "B2_minus_B1.pct_flagged_ge30d": [
+    -0.038,
+    0.0891
+   ],
+   "B2_minus_B1.mean_lead_days": [
+    -0.7931,
+    4.2016
+   ]
+  },
+  "sweep": {
+   "top3_per_awc_week": {
+    "B1": {
+     "n": 151,
+     "median_lead_days": 0.0,
+     "mean_lead_days": 18.9,
+     "pct_flagged_ge30d": 0.2715,
+     "pct_flagged_before_onset": 0.4901
+    },
+    "B2": {
+     "n": 151,
+     "median_lead_days": 12.0,
+     "mean_lead_days": 20.9,
+     "pct_flagged_ge30d": 0.3113,
+     "pct_flagged_before_onset": 0.5563
+    }
+   },
+   "top5_per_awc_week": {
+    "B1": {
+     "n": 151,
+     "median_lead_days": 26.0,
+     "mean_lead_days": 26.4,
+     "pct_flagged_ge30d": 0.3841,
+     "pct_flagged_before_onset": 0.6755
+    },
+    "B2": {
+     "n": 151,
+     "median_lead_days": 28.0,
+     "mean_lead_days": 28.3,
+     "pct_flagged_ge30d": 0.4106,
+     "pct_flagged_before_onset": 0.7616
+    }
+   },
+   "top8_per_awc_week": {
+    "B1": {
+     "n": 151,
+     "median_lead_days": 30.0,
+     "mean_lead_days": 34.4,
+     "pct_flagged_ge30d": 0.5298,
+     "pct_flagged_before_onset": 0.8411
+    },
+    "B2": {
+     "n": 151,
+     "median_lead_days": 30.0,
+     "mean_lead_days": 34.4,
+     "pct_flagged_ge30d": 0.543,
+     "pct_flagged_before_onset": 0.8675
+    }
+   },
+   "rising_threshold": {
+    "B1": {
+     "n": 151,
+     "median_lead_days": 28.0,
+     "mean_lead_days": 30.5,
+     "pct_flagged_ge30d": 0.4768,
+     "pct_flagged_before_onset": 0.755,
+     "threshold": 0.255
+    },
+    "B2": {
+     "n": 151,
+     "median_lead_days": 31.0,
+     "mean_lead_days": 34.7,
+     "pct_flagged_ge30d": 0.5364,
+     "pct_flagged_before_onset": 0.8675,
+     "threshold": 0.213
+    }
+   }
+  }
+ },
+ "monotonicity": {
+  "features": {
+   "whz": {
+    "direction": "lower raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "waz": {
+    "direction": "lower raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "muacz": {
+    "direction": "lower raises risk",
+    "checked": 760,
+    "violations": 0
+   },
+   "muac_mm": {
+    "direction": "lower raises risk",
+    "checked": 760,
+    "violations": 0
+   },
+   "whz_slope_60": {
+    "direction": "lower raises risk",
+    "checked": 843,
+    "violations": 0
+   },
+   "whz_slope_120": {
+    "direction": "lower raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "wt_velocity_ratio": {
+    "direction": "lower raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "months_flat": {
+    "direction": "higher raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "thr_missed_3": {
+    "direction": "higher raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "thr_missed_consecutive": {
+    "direction": "higher raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "days_since_illness": {
+    "direction": "lower raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "illness_since_measure": {
+    "direction": "higher raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "sibling_sam": {
+    "direction": "higher raises risk",
+    "checked": 1000,
+    "violations": 0
+   },
+   "lbw": {
+    "direction": "higher raises risk",
+    "checked": 847,
+    "violations": 0
+   },
+   "migration": {
+    "direction": "higher raises risk",
+    "checked": 1000,
+    "violations": 0
+   }
+  },
+  "violations": 0
+ },
+ "subgroups_test": {
+  "overall": {
+   "n": 5754,
+   "children": 818,
+   "positives": 664,
+   "prevalence": 0.1154,
+   "recall": 0.7349,
+   "precision": 0.3798,
+   "flag_rate": 0.2233,
+   "mean_predicted": 0.1353,
+   "ece_15": 0.0228,
+   "auroc": 0.8742
+  },
+  "sex": {
+   "F": {
+    "n": 2678,
+    "children": 387,
+    "positives": 349,
+    "prevalence": 0.1303,
+    "recall": 0.6934,
+    "precision": 0.4209,
+    "flag_rate": 0.2147,
+    "mean_predicted": 0.1331,
+    "ece_15": 0.0359,
+    "auroc": 0.8563
+   },
+   "M": {
+    "n": 3076,
+    "children": 431,
+    "positives": 315,
+    "prevalence": 0.1024,
+    "recall": 0.781,
+    "precision": 0.3465,
+    "flag_rate": 0.2308,
+    "mean_predicted": 0.1372,
+    "ece_15": 0.0355,
+    "auroc": 0.8966
+   }
+  },
+  "social_group": {
+   "A": {
+    "n": 2464,
+    "children": 349,
+    "positives": 253,
+    "prevalence": 0.1027,
+    "recall": 0.7273,
+    "precision": 0.377,
+    "flag_rate": 0.1981,
+    "mean_predicted": 0.1293,
+    "ece_15": 0.0368,
+    "auroc": 0.8771
+   },
+   "B": {
+    "n": 1741,
+    "children": 244,
+    "positives": 197,
+    "prevalence": 0.1132,
+    "recall": 0.6853,
+    "precision": 0.3401,
+    "flag_rate": 0.228,
+    "mean_predicted": 0.1401,
+    "ece_15": 0.0517,
+    "auroc": 0.8363
+   },
+   "C": {
+    "n": 1081,
+    "children": 156,
+    "positives": 155,
+    "prevalence": 0.1434,
+    "recall": 0.7806,
+    "precision": 0.4261,
+    "flag_rate": 0.2627,
+    "mean_predicted": 0.1378,
+    "ece_15": 0.038,
+    "auroc": 0.9017
+   },
+   "unlinked": {
+    "n": 468,
+    "children": 69,
+    "positives": 59,
+    "prevalence": 0.1261,
+    "recall": 0.8136,
+    "precision": 0.4138,
+    "flag_rate": 0.2479,
+    "mean_predicted": 0.1427,
+    "ece_15": 0.0656,
+    "auroc": 0.9105
+   }
+  },
+  "awc": {
+   "AWC-01": {
+    "n": 355,
+    "children": 50,
+    "positives": 38,
+    "prevalence": 0.107,
+    "recall": 0.9737,
+    "precision": 0.4253,
+    "flag_rate": 0.2451,
+    "mean_predicted": 0.1465,
+    "ece_15": 0.0604,
+    "auroc": 0.9605
+   },
+   "AWC-02": {
+    "n": 238,
+    "children": 35,
+    "positives": 30,
+    "prevalence": 0.1261,
+    "recall": 0.8,
+    "precision": 0.5333,
+    "flag_rate": 0.1891,
+    "mean_predicted": 0.1235,
+    "ece_15": 0.0711,
+    "auroc": 0.9532
+   },
+   "AWC-03": {
+    "n": 322,
+    "children": 45,
+    "positives": 27,
+    "prevalence": 0.0839,
+    "recall": 0.8519,
+    "precision": 0.3286,
+    "flag_rate": 0.2174,
+    "mean_predicted": 0.1278,
+    "ece_15": 0.066,
+    "auroc": 0.8998
+   },
+   "AWC-04": {
+    "n": 282,
+    "children": 40,
+    "positives": 18,
+    "prevalence": 0.0638,
+    "recall": 1.0,
+    "precision": 0.24,
+    "flag_rate": 0.266,
+    "mean_predicted": 0.1753,
+    "ece_15": 0.1202,
+    "auroc": 0.9146
+   },
+   "AWC-05": {
+    "n": 297,
+    "children": 43,
+    "positives": 38,
+    "prevalence": 0.1279,
+    "recall": 0.7632,
+    "precision": 0.4603,
+    "flag_rate": 0.2121,
+    "mean_predicted": 0.1529,
+    "ece_15": 0.0591,
+    "auroc": 0.9044
+   },
+   "AWC-06": {
+    "n": 259,
+    "children": 36,
+    "positives": 39,
+    "prevalence": 0.1506,
+    "recall": 0.9744,
+    "precision": 0.8261,
+    "flag_rate": 0.1776,
+    "mean_predicted": 0.112,
+    "ece_15": 0.0975,
+    "auroc": 0.9973
+   },
+   "AWC-07": {
+    "n": 374,
+    "children": 51,
+    "positives": 12,
+    "prevalence": 0.0321,
+    "recall": 0.3333,
+    "precision": 0.1053,
+    "flag_rate": 0.1016,
+    "mean_predicted": 0.0909,
+    "ece_15": 0.0806,
+    "auroc": 0.36
+   },
+   "AWC-08": {
+    "n": 296,
+    "children": 44,
+    "positives": 34,
+    "prevalence": 0.1149,
+    "recall": 0.7353,
+    "precision": 0.431,
+    "flag_rate": 0.1959,
+    "mean_predicted": 0.109,
+    "ece_15": 0.0517,
+    "auroc": 0.903
+   },
+   "AWC-09": {
+    "n": 310,
+    "children": 46,
+    "positives": 18,
+    "prevalence": 0.0581,
+    "recall": 0.7222,
+    "precision": 0.1884,
+    "flag_rate": 0.2226,
+    "mean_predicted": 0.1138,
+    "ece_15": 0.0794,
+    "auroc": 0.8512
+   },
+   "AWC-10": {
+    "n": 304,
+    "children": 43,
+    "positives": 50,
+    "prevalence": 0.1645,
+    "recall": 0.64,
+    "precision": 0.4384,
+    "flag_rate": 0.2401,
+    "mean_predicted": 0.1407,
+    "ece_15": 0.0858,
+    "auroc": 0.8332
+   },
+   "AWC-11": {
+    "n": 249,
+    "children": 40,
+    "positives": 63,
+    "prevalence": 0.253,
+    "recall": 0.6667,
+    "precision": 0.4421,
+    "flag_rate": 0.3815,
+    "mean_predicted": 0.1817,
+    "ece_15": 0.0882,
+    "auroc": 0.8079
+   },
+   "AWC-12": {
+    "n": 273,
+    "children": 38,
+    "positives": 41,
+    "prevalence": 0.1502,
+    "recall": 0.4634,
+    "precision": 0.4872,
+    "flag_rate": 0.1429,
+    "mean_predicted": 0.1026,
+    "ece_15": 0.08,
+    "auroc": 0.8785
+   },
+   "AWC-13": {
+    "n": 223,
+    "children": 34,
+    "positives": 35,
+    "prevalence": 0.157,
+    "recall": 0.7714,
+    "precision": 0.314,
+    "flag_rate": 0.3857,
+    "mean_predicted": 0.2074,
+    "ece_15": 0.1051,
+    "auroc": 0.7787
+   },
+   "AWC-14": {
+    "n": 264,
+    "children": 39,
+    "positives": 27,
+    "prevalence": 0.1023,
+    "recall": 0.8889,
+    "precision": 0.2927,
+    "flag_rate": 0.3106,
+    "mean_predicted": 0.1908,
+    "ece_15": 0.0905,
+    "auroc": 0.9087
+   },
+   "AWC-15": {
+    "n": 295,
+    "children": 38,
+    "positives": 10,
+    "prevalence": 0.0339,
+    "recall": 0.6,
+    "precision": 0.1538,
+    "flag_rate": 0.1322,
+    "mean_predicted": 0.0853,
+    "ece_15": 0.062,
+    "auroc": 0.9242
+   },
+   "AWC-16": {
+    "n": 278,
+    "children": 39,
+    "positives": 24,
+    "prevalence": 0.0863,
+    "recall": 1.0,
+    "precision": 0.4211,
+    "flag_rate": 0.205,
+    "mean_predicted": 0.1315,
+    "ece_15": 0.0595,
+    "auroc": 0.9857
+   },
+   "AWC-17": {
+    "n": 346,
+    "children": 48,
+    "positives": 70,
+    "prevalence": 0.2023,
+    "recall": 0.5714,
+    "precision": 0.4211,
+    "flag_rate": 0.2746,
+    "mean_predicted": 0.1474,
+    "ece_15": 0.1265,
+    "auroc": 0.8198
+   },
+   "AWC-18": {
+    "n": 248,
+    "children": 35,
+    "positives": 30,
+    "prevalence": 0.121,
+    "recall": 0.5,
+    "precision": 0.2419,
+    "flag_rate": 0.25,
+    "mean_predicted": 0.1262,
+    "ece_15": 0.0846,
+    "auroc": 0.7835
+   },
+   "AWC-19": {
+    "n": 256,
+    "children": 34,
+    "positives": 32,
+    "prevalence": 0.125,
+    "recall": 1.0,
+    "precision": 0.5161,
+    "flag_rate": 0.2422,
+    "mean_predicted": 0.1596,
+    "ece_15": 0.0792,
+    "auroc": 0.9678
+   },
+   "AWC-20": {
+    "n": 285,
+    "children": 40,
+    "positives": 28,
+    "prevalence": 0.0982,
+    "recall": 0.5714,
+    "precision": 0.3636,
+    "flag_rate": 0.1544,
+    "mean_predicted": 0.1157,
+    "ece_15": 0.0557,
+    "auroc": 0.9009
+   }
+  }
+ }
+}

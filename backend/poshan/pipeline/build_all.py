@@ -24,6 +24,14 @@ STAGES: list[tuple[str, str, str]] = [
     ("synth", "poshan.synth.generator", "main"),
     ("dq", "poshan.dq.evaluate", "main"),
     ("link", "poshan.linkage.train_splink", "main"),
+    ("features", "poshan.risk.dataset", "main"),
+    ("train", "poshan.risk.train", "main"),          # includes calibration and cut-offs
+    ("evaluate", "poshan.risk.evaluate", "main"),
+    ("fairness", "poshan.risk.fairness", "main"),
+    ("drift", "poshan.risk.drift", "main"),
+    ("backtest", "poshan.impact.backtest", "main"),
+    ("card", "poshan.risk.model_card", "main"),
+    ("export_js", "poshan.risk.export_js", "main"),
 ]
 
 

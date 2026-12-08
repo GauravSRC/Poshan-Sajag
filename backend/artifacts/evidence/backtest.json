@@ -1,0 +1,70 @@
+{
+ "synthetic": true,
+ "note": "Replay on synthetic data; validates the method, not a measured field effect.",
+ "model_version": "ps-risk-2026.12-1",
+ "window": {
+  "onsets_from": "2026-09-04",
+  "onsets_to": "2026-12-08",
+  "onsets": 151,
+  "awcs": 20,
+  "weeks": 23
+ },
+ "k": 5,
+ "revisit_days": 14,
+ "policy_a_today": {
+  "n": 151,
+  "median_lead_days": 0.0,
+  "mean_lead_days": 0.0,
+  "pct_flagged_ge30d": 0.0,
+  "pct_flagged_before_onset": 0.0,
+  "list_visits": 0,
+  "visits_per_true_case": 1.0,
+  "note": "acts only after MAM/SAM is measured; every action reaches a true case, but at onset"
+ },
+ "policy_b_poshan_sajag": {
+  "n": 151,
+  "median_lead_days": 28.0,
+  "mean_lead_days": 28.3,
+  "pct_flagged_ge30d": 0.4106,
+  "pct_flagged_before_onset": 0.7616,
+  "list_visits": 2300,
+  "list_visits_per_awc_week": 5.0,
+  "share_of_list_visits_reaching_a_future_case": 0.3371,
+  "list_visits_per_future_case": 2.97,
+  "ci95_bootstrap_awcs": {
+   "median_lead_days": [
+    26.0,
+    29.0
+   ],
+   "pct_flagged_ge30d": [
+    0.341,
+    0.478
+   ],
+   "pct_flagged_before_onset": [
+    0.71,
+    0.812
+   ],
+   "list_visits_per_future_case": [
+    2.612,
+    3.5
+   ]
+  }
+ },
+ "ablation_growth_only_list": {
+  "n": 151,
+  "median_lead_days": 26.0,
+  "mean_lead_days": 26.4,
+  "pct_flagged_ge30d": 0.3841,
+  "pct_flagged_before_onset": 0.6755,
+  "list_visits": 2300,
+  "list_visits_per_awc_week": 5.0,
+  "share_of_list_visits_reaching_a_future_case": 0.33,
+  "list_visits_per_future_case": 3.03
+ },
+ "headline": {
+  "onsets_flagged_before_onset": "76% vs 0% today",
+  "onsets_flagged_30_days_early": "41% vs 0% today",
+  "median_lead_days": "28 days vs 0 today",
+  "extra_visits_per_awc_week": 5.0
+ }
+}

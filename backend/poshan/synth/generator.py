@@ -273,9 +273,11 @@ class Generator:
             s = 0.0
             hz = c.haz
             drift_left = 0
+            ill_left, ill_rate = 0, 0.0
             missed_last = False
             hero = c.hero
             hero_ill = {date.fromisoformat(d): (t, rep) for d, t, rep in hero.illness} if hero else {}
+            curated_infant = c.awc == HERO_AWC and hero is None and (self.T - c.dob).days <= 300
             for w in self.week_dates:
                 age_d = (w - c.dob).days
                 if age_d < 0:
@@ -292,7 +294,9 @@ class Generator:
                         onset = w + timedelta(days=int(rng.integers(0, 7)))
                         drop = float(rng.uniform(*g["illness_drop"]))
                         kind = "diarrhoea" if rng.random() < 0.6 else "ari"
-                        s -= drop
+                        # weight loss accumulates over the weeks after onset (synthetic assumption)
+                        ill_rate += drop / g["illness_onset_weeks"]
+                        ill_left = int(g["illness_onset_weeks"])
                         self._record_illness(c, onset, kind, drop, reported=None)
                         c.ill_weeks.add(w)
                 else:
@@ -316,20 +320,38 @@ class Generator:
                             drift_left = int(g["thr_drift_weeks"])
                         if td <= self.T:
                             self._record_thr(c, td, not missed)
+                if ill_left > 0:
+                    s -= ill_rate
+                    ill_left -= 1
+                    if ill_left == 0:
+                        ill_rate = 0.0
                 if drift_left > 0:
                     s += g["thr_drift_per_week"]
                     drift_left -= 1
                 if self._away(c.hh, w):
                     s += g["migration_drift_per_week"]
+                if c.hh.food_insecure and w.month in g["lean_season_months"] and hero is None:
+                    s += g["lean_season_drift_per_week"]
                 x = g["ar_phi"] * x + float(rng.normal(0, g["ar_sigma"]))
                 hz += float(rng.normal(0, g["haz_weekly_sd"]))
                 c.weeks.append(w)
                 val = c.mu + self._age_effect(age_m) + x + s
-                if c.awc == HERO_AWC and hero is None and (self.T - w).days <= 120:
-                    # Demo-centre curation: the scripted cases are the only acute ones at AWC-07.
-                    val = max(val, -2.6)
+                if c.awc == HERO_AWC and hero is None:
+                    # Demo-centre curation: the scripted cases are the only acute or rising ones at AWC-07.
+                    # The floor ramps up over 90 days (a recovery, not a jump) and then holds.
+                    val = max(val, self._demo_floor((self.T - w).days))
                 c.whz.append(val)
-                c.hazs.append(hz)
+                # curated infants at the demo centre are not stunted enough to trip the under-6-month flag
+                c.hazs.append(max(hz, -1.3) if curated_infant else hz)
+
+    @staticmethod
+    def _demo_floor(days_before_today: int) -> float:
+        hold, ramp, low, high = 120, 90, -3.5, -1.0
+        if days_before_today <= hold:
+            return high
+        if days_before_today >= hold + ramp:
+            return -math.inf
+        return low + (high - low) * (hold + ramp - days_before_today) / ramp
 
     def _latent_at(self, c: Child, d: date) -> tuple[float, float]:
         if not c.weeks:
@@ -362,6 +384,9 @@ class Generator:
         if age_d < 0 or age_d / DAYS_PER_MONTH > 72:
             return None
         lat_whz, lat_haz = self._latent_at(c, d)
+        # Demo-centre curation (see simulate): recent readings of non-scripted AWC-07 children are taken
+        # with well-calibrated equipment, so noise alone cannot push them into the scripted cases' range.
+        quiet = 0.35 if (c.awc == HERO_AWC and c.hero is None and (self.T - d).days <= 120) else 1.0
         if c.hero is not None:
             lat_haz = c.haz
         stature = stature_for_haz(c.sex, age_d, lat_haz)
@@ -370,19 +395,19 @@ class Generator:
             w_true = weight_for_whz(c.sex, age_d, round(stature, 1), target_whz)
             if w_true is None:
                 return None
-            noise = 0.0 if c.hero is not None else float(rng.normal(0, m["weight_sd"]))
+            noise = 0.0 if c.hero is not None else quiet * float(rng.normal(0, m["weight_sd"]))
             w = round(w_true + noise, 1)
             heap = m["heaping_awcs"].get(c.awc)
             if heap and rng.random() < heap:
                 w = round(round(w * 2) / 2, 1)
         else:
             w = weight
-        h: float | None = round(stature + (0.0 if c.hero is not None else float(rng.normal(0, m["length_sd"]))), 1)
+        h: float | None = round(stature + (0.0 if c.hero is not None else quiet * float(rng.normal(0, m["length_sd"]))), 1)
         if c.hero is None and rng.random() < m["height_missing"]:
             h = None
         mu_mm: int | None = muac
         if mu_mm is None and c.hero is None and 6 <= age_d / DAYS_PER_MONTH < 60 and rng.random() < m["muac_share"]:
-            mz = m["muac_whz_coef"] * target_whz + float(rng.normal(0, m["muac_noise_sd"]))
+            mz = m["muac_whz_coef"] * target_whz + quiet * float(rng.normal(0, m["muac_noise_sd"]))
             v = value_at_z("acfa", c.sex, max(91, age_d), mz)
             mu_mm = None if v is None else int(round(v * 10))
         err = ""
@@ -475,7 +500,8 @@ class Generator:
                 if absent_from is not None and d >= absent_from:
                     present = False
                 elif hero is not None:
-                    present = bool(rng.random() < 0.93)
+                    # scripted children attend regularly until the scripted absence (draw kept for determinism)
+                    present = bool(rng.random() < 0.93) or (absent_from is not None and (absent_from - d).days <= 14)
                 elif self._away(c.hh, d):
                     present = False
                 elif spell > 0:

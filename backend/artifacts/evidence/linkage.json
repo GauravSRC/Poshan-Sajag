@@ -5,70 +5,70 @@
   "auto_link": 0.95,
   "review_min": 0.6
  },
- "records": 6638,
+ "records": 6642,
  "sources": {
   "pt": 1460,
-  "family_id": 1342,
-  "uwin": 1321,
-  "frs": 1285,
-  "ekavach": 1230
+  "uwin": 1337,
+  "family_id": 1329,
+  "frs": 1272,
+  "ekavach": 1244
  },
- "golden_children": 1441,
- "orphan_records": 9,
- "review_pairs": 49,
- "prior_match_probability": 0.0007232395064938646,
+ "golden_children": 1440,
+ "orphan_records": 3,
+ "review_pairs": 22,
+ "prior_match_probability": 0.000734384138947,
  "pairwise_at_auto_link": {
   "precision": 0.9983,
-  "recall": 0.9838,
-  "f1": 0.991,
-  "pairs": 12079
+  "recall": 0.9851,
+  "f1": 0.9916,
+  "pairs": 12101
  },
  "clustered_pairs": {
-  "precision": 0.9907,
-  "recall": 0.9953,
-  "f1": 0.993,
-  "pairs": 12316
+  "precision": 0.9919,
+  "recall": 0.9976,
+  "f1": 0.9947,
+  "pairs": 12333
  },
- "cluster_purity": 0.9965,
+ "cluster_purity": 0.997,
  "true_children": 1440,
- "clusters": 1450,
- "true_children_split": 15,
+ "clusters": 1443,
+ "true_children_split": 7,
  "by_threshold": {
   "0.5": {
-   "precision": 0.996,
-   "recall": 0.9962,
-   "f1": 0.9961,
-   "pairs": 12260
+   "precision": 0.9948,
+   "recall": 0.9961,
+   "f1": 0.9954,
+   "pairs": 12279
   },
   "0.6": {
-   "precision": 0.996,
-   "recall": 0.9936,
-   "f1": 0.9948,
-   "pairs": 12228
+   "precision": 0.9966,
+   "recall": 0.9927,
+   "f1": 0.9946,
+   "pairs": 12215
   },
   "0.8": {
-   "precision": 0.996,
-   "recall": 0.993,
-   "f1": 0.9945,
-   "pairs": 12221
+   "precision": 0.997,
+   "recall": 0.9904,
+   "f1": 0.9937,
+   "pairs": 12182
   },
   "0.9": {
-   "precision": 0.9965,
-   "recall": 0.9914,
-   "f1": 0.9939,
-   "pairs": 12195
+   "precision": 0.997,
+   "recall": 0.9902,
+   "f1": 0.9936,
+   "pairs": 12180
   },
   "0.95": {
    "precision": 0.9983,
-   "recall": 0.9838,
-   "f1": 0.991,
-   "pairs": 12079
+   "recall": 0.9851,
+   "f1": 0.9916,
+   "pairs": 12101
   },
   "0.99": {
-   "precision": 0.9984,
-   "recall": 0.9719,
-   "f1": 0.985,
-   "pairs": 11933
+   "precision": 0.9995,
+   "recall": 0.9733,
+   "f1": 0.9862,
+   "pairs": 11941
   }
  }
 }

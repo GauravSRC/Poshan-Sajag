@@ -236,7 +236,9 @@ def run() -> dict[str, Any]:
     golden, orphans = golden_ids(df, clusters)
     pairs = review_pairs(pred_df, clusters, golden, df, linker)
     src_to_golden = {sid: golden.get(cid) for sid, cid in clusters.items()}
-    model = linker.misc.save_model_to_json(str(out_dir / "model.json"), overwrite=True)
+    model = _stable(linker.misc.save_model_to_json())
+    model["linker_uid"] = "poshan-link"  # Splink draws a random id; fix it so rebuilds are byte-identical
+    (out_dir / "model.json").write_text(json.dumps(model, indent=2), encoding="utf-8", newline="\n")
     df.to_parquet(out_dir / "records.parquet", index=False)
     (out_dir / "clusters.json").write_text(json.dumps(
         {"auto_link_threshold": AUTO_LINK, "src_to_child": dict(sorted(src_to_golden.items())),
@@ -259,6 +261,17 @@ def run() -> dict[str, Any]:
     ev_path.parent.mkdir(parents=True, exist_ok=True)
     ev_path.write_text(json.dumps(evidence, indent=1), encoding="utf-8")
     return evidence
+
+
+def _stable(obj: Any) -> Any:
+    """Round floats to 12 significant digits: parallel aggregation leaves last-digit noise."""
+    if isinstance(obj, float):
+        return float(f"{obj:.12g}")
+    if isinstance(obj, dict):
+        return {k: _stable(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_stable(v) for v in obj]
+    return obj
 
 
 def main() -> dict[str, Any]:

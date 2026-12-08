@@ -77,12 +77,11 @@ def heroes(demo_today: date) -> list[Hero]:
         ),
         Hero(
             key="sana", awc=HERO_AWC, given=("Sana", "सना"), sex="F", dob=date(2026, 1, 5),
-            mother=("Shabana", "शबाना"), father=("Salim", "सलीम"), surname=("Ansari", "अंसारी"), haz=-0.8,
+            mother=("Shabana", "शबाना"), father=("Salim", "सलीम"), surname=("Ansari", "अंसारी"), haz=-0.7,
             whz_by_visit={
                 "2026-02": -0.2, "2026-03": -0.3, "2026-04": -0.3, "2026-05": -0.4, "2026-06": -0.4,
-                "2026-07": -0.5, "2026-08": -0.5, "2026-09": -0.6, "2026-10": -0.65, "2026-11": -0.75,
+                "2026-07": -0.5, "2026-08": -0.55, "2026-09": -0.7, "2026-10": -1.0, "2026-11": -1.25,
             },
-            extra_visits={iso(t - timedelta(days=5)): -1.8},
             skip_visits_after=iso(t),
             household={"food_insecure": False, "migration": False, "sibling_sam": False, "size": 4,
                        "social_group": "A"},

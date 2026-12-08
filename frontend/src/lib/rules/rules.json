@@ -1,0 +1,45 @@
+{
+  "version": "2026.12-1",
+  "note": "Shared by the API and the offline app. Safety rules run before any model and are never overridden by it.",
+  "sources": {
+    "who2023": "WHO guideline on the prevention and management of wasting and nutritional oedema (acute malnutrition) in infants and children under 5 years, 2023",
+    "who2006": "WHO Child Growth Standards, 2006"
+  },
+  "wasting": {
+    "age_months": {"min": 6, "max_exclusive": 60},
+    "sam": {"whz_lt": -3, "muac_mm_lt": 115, "oedema": true, "source": "who2023"},
+    "mam": {"whz_lt": -2, "muac_mm_lt": 125, "source": "who2023"}
+  },
+  "infant_u6": {
+    "age_months_lt": 6,
+    "whz_lt": -2,
+    "waz_lt": -2,
+    "oedema": true,
+    "action": "same_day_medical_assessment",
+    "source": "who2023"
+  },
+  "attention": {
+    "hcm_absent_streak_days": 6,
+    "hcm_age_months_min": 36,
+    "hcm_age_months_max_exclusive": 72
+  },
+  "abstain": {
+    "min_measurements_120d": 2,
+    "hi": "डेटा कम — दोबारा मापें",
+    "en": "Too little data — measure again"
+  },
+  "tiers": [
+    {"id": "sam", "rank": 0, "color": "#d03b3b", "icon": "alert", "hi": "गंभीर (SAM)", "en": "Severe (SAM)"},
+    {"id": "u6", "rank": 1, "color": "#d03b3b", "icon": "alert", "hi": "आज जाँच", "en": "Same-day check"},
+    {"id": "check", "rank": 2, "color": "#7a7f87", "icon": "ruler", "hi": "माप जाँचें", "en": "Check measurement"},
+    {"id": "mam", "rank": 3, "color": "#ec835a", "icon": "arrow-up", "hi": "मध्यम कुपोषण", "en": "Moderate (MAM)"},
+    {"id": "rising", "rank": 4, "color": "#ec835a", "icon": "arrow-up", "hi": "जोखिम बढ़ रहा", "en": "Rising risk"},
+    {"id": "watch", "rank": 5, "color": "#fab219", "icon": "eye", "hi": "ध्यान दें", "en": "Watch"},
+    {"id": "ok", "rank": 6, "color": "#0ca30c", "icon": "check", "hi": "ठीक", "en": "OK"}
+  ],
+  "risk_words": {
+    "high": {"hi": "अधिक", "en": "High"},
+    "medium": {"hi": "मध्यम", "en": "Medium"},
+    "low": {"hi": "कम", "en": "Low"}
+  }
+}

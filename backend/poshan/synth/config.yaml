@@ -64,8 +64,8 @@ growth:
   haz_mean: -1.48           # tuned for ~30% stunting
   haz_sd: 1.05
   haz_weekly_sd: 0.012
-  whz_base: -0.90
-  whz_child_sd: 0.82
+  whz_base: -0.66
+  whz_child_sd: 0.90
   whz_food_insecure: -0.35
   whz_lbw: -0.25
   whz_sibling_sam: -0.30
@@ -73,18 +73,21 @@ growth:
   age_effect: {lt6: 0.20, m6_24: -0.30, m24_36: -0.10, m36_plus: 0.0}
   ar_phi: 0.94
   ar_sigma: 0.085
-  shock_decay: 0.82
+  shock_decay: 0.90
   illness_weekly_hazard: 0.011
   illness_season: {7: 2.8, 8: 2.8, 9: 2.5, 6: 1.5, 10: 1.5}
   illness_drop: [0.3, 0.8]
+  illness_onset_weeks: 3          # synthetic assumption: the illness weight loss builds up over 3 weeks
   illness_food_insecure_mult: 1.6
   illness_age_mult: {lt6: 0.6, m6_24: 1.8, m24_60: 1.0, m60_plus: 0.7}
   thr_miss_base: 0.07
   thr_miss_food_insecure: 0.12
   thr_miss_after_miss: 0.45
-  thr_drift_per_week: -0.055
-  thr_drift_weeks: 4
+  thr_drift_per_week: -0.06        # synthetic assumption: a missed ration month pushes WHZ down for ~2 months
+  thr_drift_weeks: 8
   migration_drift_per_week: -0.03
+  lean_season_drift_per_week: -0.035   # food-insecure households, Jun-Sep (synthetic assumption)
+  lean_season_months: [6, 7, 8, 9]
 
 measurement:
   gm_missed: 0.09
