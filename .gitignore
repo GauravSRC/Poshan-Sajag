@@ -37,3 +37,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 frontend/public/who/
+
+# end-to-end run output
+frontend/test-results/
+frontend/playwright-report/
+backend/e2e.db

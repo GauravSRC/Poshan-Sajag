@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, ErrorBox } from "../../components/ui";
 import { api } from "../../lib/api/client";
 import { useI18n } from "../../lib/i18n/i18n";
+import { clearDevice } from "../../lib/offline/sync";
 import { login, useSession } from "../../lib/session";
 import { Load, Section, Table, pct } from "./common";
 
@@ -20,6 +21,7 @@ function Switches() {
   const qc = useQueryClient();
   const flags = useQuery({ queryKey: ["flags", s?.user.id], queryFn: api.flags, enabled: !!s });
   const set = useMutation({ mutationFn: (b: Record<string, boolean>) => api.setFlags(b), onSuccess: () => void qc.invalidateQueries() });
+  const reset = useMutation({ mutationFn: async () => { await api.demoReset(); await clearDevice(); }, onSuccess: () => void qc.invalidateQueries() });
   if (!s) return <Button onClick={() => void login("admin", "1234")}>Sign in as demo admin (PIN 1234)</Button>;
   return (
     <>
@@ -32,6 +34,12 @@ function Switches() {
       ))}
       {s.user.role !== "admin" && <Button variant="outline" onClick={() => void login("admin", "1234")}>Switch to demo admin to change</Button>}
       {set.isError && <ErrorBox error={set.error} />}
+      {s.user.role === "admin" && (
+        <Button variant="danger" disabled={reset.isPending} onClick={() => reset.mutate()} data-testid="demo-reset">
+          {reset.isPending ? "Resetting…" : reset.isSuccess ? "Demo reset ✓ (reset again)" : "Reset demo data"}
+        </Button>
+      )}
+      {reset.isError && <ErrorBox error={reset.error} />}
     </>
   );
 }
@@ -63,7 +71,7 @@ export default function ResponsibleAI() {
       <Section title="Principles in force">
         <List items={["WHO safety rules run before any AI score.", "Never a gate: no ration, meal or referral is ever blocked by this system.", "The forecaster abstains when data is too thin or stale.", "Identity is encrypted and removed before any text reaches a language model.", "A person decides uncertain record matches."]} />
       </Section>
-      <Section title="AI kill switches" note="Applies live to every user."><Switches /></Section>
+      <Section title="AI kill switches and demo reset" note="Switches apply live to every user. Reset discards all changes made during a demo."><Switches /></Section>
       <Load<Card> path="model/card">
         {(m) => (
           <Section title={`Model card — ${m.name}`} note={`${m.version} · ${m.model.type}`}>

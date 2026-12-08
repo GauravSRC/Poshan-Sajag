@@ -1,0 +1,44 @@
+# Render Blueprint for the API. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: poshan-sajag-api
+    runtime: python
+    # free spins down when idle; use "starter" to avoid a cold start on demo day
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn poshan.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_ENV
+        sync: false
+      - key: DEMO_TODAY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: IDENTITY_ENC_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: LLM_PROVIDER
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_COMPAT_BASE_URL
+        sync: false
+      - key: OPENAI_COMPAT_API_KEY
+        sync: false
+      - key: OPENAI_COMPAT_MODEL
+        sync: false
+      - key: VOICE_PROVIDER_ORDER
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: BHASHINI_USER_ID
+        sync: false
+      - key: BHASHINI_ULCA_API_KEY
+        sync: false

@@ -1,4 +1,5 @@
 // Architecture diagram rendered as plain boxes (no diagram library in the bundle).
+import { API } from "../../lib/api/client";
 import { useI18n } from "../../lib/i18n/i18n";
 import { Section } from "./common";
 
@@ -34,7 +35,7 @@ export default function Architecture() {
       </div>
       <Section title="Path to production">
         <p>Pilot → district → state, as a module inside Poshan Tracker / eKavach through APIs; Bhashini as the default voice in a government deployment; ABHA linkage; scheduled retraining with drift and fairness monitoring.</p>
-        <p>Source schemas are assumed and pending official data dictionaries: <a className="text-navy underline" href="/api/v1/integration/schemas" target="_blank" rel="noreferrer">view them</a>. API reference: <code>/docs</code> on the API host.</p>
+        <p>Source schemas are assumed and pending official data dictionaries: <a className="text-navy underline" href={`${API}/integration/schemas`} target="_blank" rel="noreferrer">view them</a>. API reference: <code>/docs</code> on the API host.</p>
       </Section>
     </>
   );

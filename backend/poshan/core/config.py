@@ -15,7 +15,8 @@ REPO_DIR = BACKEND_DIR.parent
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # blank variables (easy to create in a hosting dashboard) fall back to the defaults
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True)
 
     app_env: str = "dev"
     demo_today: date = date(2026, 12, 8)
