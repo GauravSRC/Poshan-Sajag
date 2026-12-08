@@ -23,6 +23,7 @@ log = get_logger("poshan.pipeline")
 STAGES: list[tuple[str, str, str]] = [
     ("synth", "poshan.synth.generator", "main"),
     ("dq", "poshan.dq.evaluate", "main"),
+    ("link", "poshan.linkage.train_splink", "main"),
 ]
 
 

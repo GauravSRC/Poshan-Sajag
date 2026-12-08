@@ -205,7 +205,10 @@ class Generator:
             haz = hero.haz
             lbw, bw = False, 2.8
         else:
+            taken = {k.given.latin for k in self.children if k.hh is hh}
             given = ms.pick(rng, ms.GIRLS if sex == "F" else ms.BOYS)
+            while given.latin in taken:  # siblings never share a given name
+                given = ms.pick(rng, ms.GIRLS if sex == "F" else ms.BOYS)
             haz = float(rng.normal(g["haz_mean"], g["haz_sd"]))
         c = Child(cid=self._next("T", 5), hh=hh, awc=hh.awc, sex=sex, dob=dob, given=given, haz=haz, mu=float(mu),
                   lbw=lbw, birth_weight=round(bw, 2), hero=hero)

@@ -64,8 +64,8 @@ growth:
   haz_mean: -1.48           # tuned for ~30% stunting
   haz_sd: 1.05
   haz_weekly_sd: 0.012
-  whz_base: -0.92
-  whz_child_sd: 0.72
+  whz_base: -0.90
+  whz_child_sd: 0.82
   whz_food_insecure: -0.35
   whz_lbw: -0.25
   whz_sibling_sam: -0.30

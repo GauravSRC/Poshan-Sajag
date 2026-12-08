@@ -63,11 +63,11 @@ Values from [`artifacts/data/summary.json`](../backend/artifacts/data/summary.js
 
 | Indicator | Synthetic block | Target band |
 |---|---|---|
-| Wasting (WHZ < −2) | **19.6%** | 15–20% |
-| Severe wasting (WHZ < −3) | **3.2%** | 3–5% |
-| Stunting (HAZ < −2) | **28.9%** | ≈30% |
-| Children enrolled at `DEMO_TODAY` | 1,261 | ≈1,200 |
-| Growth measurements | 16,417 | — |
+| Wasting (WHZ < −2) | **19.5%** | 15–20% |
+| Severe wasting (WHZ < −3) | **3.5%** | 3–5% |
+| Stunting (HAZ < −2) | **29.3%** | ≈30% |
+| Children enrolled at `DEMO_TODAY` | 1,257 | ≈1,200 |
+| Growth measurements | 16,568 | — |
 
 The target bands were chosen to sit near published Uttar Pradesh figures: NFHS-6 (2023–24) reports
 19.2% of UP children under five as wasted and 31.5% as stunted (NFHS-6 State Fact Sheet, Uttar
@@ -76,11 +76,11 @@ Pradesh, MoHFW/IIPS). The synthetic block is not a model of any real block.
 ## Data-quality guard on the synthetic block
 
 From [`artifacts/evidence/dq.json`](../backend/artifacts/evidence/dq.json):
-- The guard flags **92.6%** of the 203 injected gross errors (unit slips 73/75, implausible drops
-  98/106, digit swaps 17/22).
-- **0** of 16,214 clean readings were blocked.
-- Centre data-quality score (last 90 days): AWC-07 ≈ 94%; AWC-12 ≈ 70% with the heaping flag
-  (70.5% of weights end in .0/.5 vs ≈20% expected).
+- The guard flags **95.4%** of the 217 injected gross errors (unit slips 67/67, implausible drops
+  122/129, digit swaps 18/21).
+- 3 of 16,351 clean readings (0.02%) were blocked.
+- Centre data-quality score (last 90 days): AWC-07 96%; AWC-12 71% with the heaping flag
+  (69.8% of weights end in .0/.5 vs ≈20% expected).
 
 ## Scripted demo cases (all fictional)
 
@@ -100,3 +100,21 @@ The demo centre AWC-07 is curated so that these scripted children are its only a
 ```
 python -m poshan.pipeline.build_all      # from backend/, with requirements-pipeline.txt installed
 ```
+
+## Child-360 linkage on the synthetic block
+
+From [`artifacts/evidence/linkage.json`](../backend/artifacts/evidence/linkage.json) (Splink 4,
+DuckDB; 6,677 source records from 5 systems):
+
+| Metric | Value |
+|---|---|
+| Pairwise precision at the auto-link threshold (≥ 0.95) | **0.998** |
+| Pairwise recall at the auto-link threshold | 0.984 |
+| F1 after clustering | 0.993 |
+| Cluster purity | 0.997 |
+| Uncertain pairs sent to worker review (0.60–0.95) | 49, of which 40 are true matches |
+
+Linkage design notes: Devanagari names are transliterated (OPTITRANS-based) and reduced to a Hindi
+phonetic key (vowel length, w/v, sh/s, schwa deletion), so Aarav, Arav and आरव share the key `arav`.
+Mother's name, father's name and family phone are modelled as **one** household comparison: they
+are shared by siblings, and treating them as independent evidence merged siblings in an early run.
