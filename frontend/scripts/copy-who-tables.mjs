@@ -8,12 +8,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, "..", "node_modules", "@flame-cai", "anthro", "data");
 const dst = join(here, "..", "public", "who");
 mkdirSync(dst, { recursive: true });
-for (const name of ["wfa", "lhfa", "wfl", "wfh", "acfa"]) {
-  const from = join(src, `day_${name}.json`);
-  if (!existsSync(from)) {
-    console.error(`missing ${from}; run npm install first`);
-    process.exit(1);
+// the library wants all six indicators in both indexings; the app computes in day mode
+for (const mode of ["day", "month"]) {
+  for (const name of ["wfa", "lhfa", "bmi", "acfa", "wfl", "wfh"]) {
+    const from = join(src, `${mode}_${name}.json`);
+    if (!existsSync(from)) {
+      console.error(`missing ${from}; run npm install first`);
+      process.exit(1);
+    }
+    copyFileSync(from, join(dst, `${mode}_${name}.json`));
   }
-  copyFileSync(from, join(dst, `day_${name}.json`));
 }
 console.log("WHO tables copied to public/who/");

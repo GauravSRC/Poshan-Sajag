@@ -32,7 +32,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2,json,mp3,wav}"],
+        // woff2 only, and only the Latin + Devanagari subsets the app renders
+        globPatterns: ["**/*.{js,css,html,svg,png,json,mp3,wav}", "**/*-{latin,latin-ext,devanagari}-*.woff2"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//, /^\/docs/, /^\/health/],

@@ -6,6 +6,7 @@ Writes, for the offline app:
 - frontend/src/lib/riskjs/fixtures.json: 1,000 snapshots with the Python probabilities, used by the
   TypeScript parity test (|delta p| < 1e-6)
 - frontend/src/lib/rules/rules.json: an exact copy of the safety rules the API uses
+- frontend/src/lib/growth/{dq_messages,fixtures}.json: see poshan/dq/export_js.py
 
 A pure-Python evaluator over the exported arrays is checked against LightGBM before anything is
 written, so the exported format is known to reproduce the booster.
@@ -127,6 +128,9 @@ def run() -> dict[str, Any]:
                                                    "rows": fixtures}, separators=(",", ":")), encoding="utf-8", newline="\n")
     (FRONTEND_LIB / "rules").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(RULES_PATH, FRONTEND_LIB / "rules" / "rules.json")
+    from poshan.dq import export_js as growth_js
+
+    growth_js.run()  # on-device z-score / data-quality parity fixtures and messages
     size = (out / "model.json").stat().st_size
     print(f"exported {len(model['trees'])} trees ({size / 1024:.0f} KB), {len(fixtures)} fixtures, "
           f"python parity max |dp| {worst:.1e}")

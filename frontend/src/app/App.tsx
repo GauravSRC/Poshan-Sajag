@@ -1,22 +1,81 @@
-import { useEffect, useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Suspense, lazy, useEffect, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { DemoTour } from "../components/DemoTour";
+import { Spinner } from "../components/ui";
+import type { Role } from "../lib/api/types";
+import { I18nProvider } from "../lib/i18n/i18n";
+import { initSync } from "../lib/offline/sync";
+import { HOME, useSession } from "../lib/session";
+import { Login } from "../features/login/Login";
+import { WorkerLayout } from "./WorkerLayout";
+import { Today } from "../features/aww/Today";
+import { ChildCardPage } from "../features/aww/ChildCard";
+import { Measure } from "../features/aww/Measure";
+import { Followups } from "../features/aww/Followups";
+import { Settings } from "../features/aww/Settings";
+
+// Supervisor, CDPO and ANM screens are lazy-loaded so the worker's first load stays small.
+const OfficeLayout = lazy(() => import("./OfficeLayout"));
+const SectorDashboard = lazy(() => import("../features/supervisor/SectorDashboard"));
+const Escalations = lazy(() => import("../features/supervisor/Escalations"));
+const LinkageReview = lazy(() => import("../features/supervisor/LinkageReview"));
+const AwcDetail = lazy(() => import("../features/supervisor/AwcDetail"));
+const BlockDashboard = lazy(() => import("../features/cdpo/BlockDashboard"));
+const Equity = lazy(() => import("../features/cdpo/Equity"));
+const Handoffs = lazy(() => import("../features/supervisor/Handoffs"));
+
+const qc = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false, networkMode: "always" } },
+});
+
+function Guard({ roles, children }: { roles: Role[]; children: ReactNode }) {
+  const s = useSession();
+  const loc = useLocation();
+  if (!s) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
+  if (!roles.includes(s.user.role)) return <Navigate to={HOME[s.user.role]} replace />;
+  return <>{children}</>;
+}
+
+function Home() {
+  const s = useSession();
+  return <Navigate to={s ? HOME[s.user.role] : "/login"} replace />;
+}
+
+const OFFICE: Role[] = ["supervisor", "cdpo", "admin", "anm"];
+const lazyPage = (node: ReactNode) => <Suspense fallback={<Spinner />}>{node}</Suspense>;
 
 export function App() {
-  const [health, setHealth] = useState<string>("…");
-  useEffect(() => {
-    fetch("/health")
-      .then((r) => r.json())
-      .then((j: { status: string; version: string }) => setHealth(`${j.status} · v${j.version}`))
-      .catch(() => setHealth("offline"));
-  }, []);
+  useEffect(() => { void initSync(); }, []);
   return (
-    <main className="min-h-screen">
-      <header className="bg-navy px-4 py-3 text-white">
-        <h1 className="text-xl font-semibold">पोषण सजग · Poshan Sajag</h1>
-      </header>
-      <section className="p-4">
-        <p className="rounded bg-white p-4 shadow">API: {health}</p>
-        <p className="mt-2 text-xs text-slate-500">Synthetic demo data</p>
-      </section>
-    </main>
+    <I18nProvider>
+      <QueryClientProvider client={qc}>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route element={<Guard roles={["aww"]}><WorkerLayout /></Guard>}>
+              <Route path="/today" element={<Today />} />
+              <Route path="/followups" element={<Followups />} />
+              <Route path="/settings" element={<Settings />} />
+            </Route>
+            <Route element={<Guard roles={["aww", "supervisor", "cdpo", "admin"]}><WorkerLayout back /></Guard>}>
+              <Route path="/child/:id" element={<ChildCardPage />} />
+              <Route path="/child/:id/measure" element={<Measure />} />
+            </Route>
+            <Route element={<Guard roles={OFFICE}>{lazyPage(<OfficeLayout />)}</Guard>}>
+              <Route path="/sector" element={lazyPage(<SectorDashboard />)} />
+              <Route path="/sector/escalations" element={lazyPage(<Escalations />)} />
+              <Route path="/sector/linkage" element={lazyPage(<LinkageReview />)} />
+              <Route path="/awc/:awc" element={lazyPage(<AwcDetail />)} />
+              <Route path="/block" element={lazyPage(<BlockDashboard />)} />
+              <Route path="/block/equity" element={lazyPage(<Equity />)} />
+              <Route path="/handoffs" element={lazyPage(<Handoffs />)} />
+            </Route>
+            <Route path="*" element={<Home />} />
+          </Routes>
+          <DemoTour />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </I18nProvider>
   );
 }
