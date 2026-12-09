@@ -22,6 +22,10 @@ export function listScript(list: TodayList): string {
   return [intro, ...list.items.map((i) => `${i.rank}. ${i.child.name_hi} — ${i.tier.tier_hi}। ${i.action?.text_hi ?? i.reason?.hi ?? ""}`)].join(" ");
 }
 
+/** "2026-12-08" -> "8 Dec 2026" */
+const longDate = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
 function DueChip({ item }: { item: TodayItem }) {
   const { t, lang } = useI18n();
   const a = item.action;
@@ -43,7 +47,10 @@ export function Today() {
       <div className="flex items-end justify-between gap-2">
         <div>
           <h2 className="text-xl font-bold">{t("today.title")}</h2>
-          <p className="text-sm text-slate-600">{pick(list.village_hi, list.village)} · {list.awc} · {list.date}</p>
+          <p className="text-sm text-slate-600">
+            {pick(list.village_hi, list.village)} · <span className="whitespace-nowrap">{list.awc}</span> ·{" "}
+            <span className="whitespace-nowrap" data-testid="list-date">{longDate(list.date)}</span>
+          </p>
           {offline && <p className="text-xs font-semibold text-amber-800">{t("today.offline_copy")}</p>}
         </div>
         <Button variant="accent" icon="speaker" onClick={() => void speak(listScript(list))} data-testid="listen">{t("today.listen")}</Button>

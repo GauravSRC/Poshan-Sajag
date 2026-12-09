@@ -55,7 +55,7 @@ def _centre_rows(db: Session, awcs: list[AWC], today: date, on: bool) -> tuple[l
             if e.kind == "SAM_REFERRAL_48H":
                 since = datetime.fromisoformat((e.detail or {}).get("pending_since") or e.created_at.isoformat())
                 h = round((get_clock().now() - since).total_seconds() / 3600)
-                flags.append({"code": "referral_escalated", "hi": f"रेफ़रल {h} घंटे से लंबित → बढ़ाया गया",
+                flags.append({"code": "referral_escalated", "hi": f"रेफ़रल {h} घंटे से बाकी → बढ़ाया गया",
                               "en": f"Referral pending {h} h → escalated"})
         t = tiers[a.id]
         rows.append({

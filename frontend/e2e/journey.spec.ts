@@ -27,6 +27,7 @@ test.beforeAll(async ({ request }) => {
 test("worker journey, offline sync and supervisor escalation", async ({ page, context }) => {
   await login(page, "aww-07");
   await expect(page).toHaveURL(/today/);
+  await expect(page.getByTestId("list-date")).toHaveText("8 Dec 2026");
   const rows = page.locator("[data-testid^=today-]");
   await expect(rows.nth(0)).toContainText("प्रिया");
   await expect(rows.nth(1)).toContainText("आरव");

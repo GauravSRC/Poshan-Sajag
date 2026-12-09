@@ -40,10 +40,10 @@ model:
     en: "Take-home ration missed in {n} of the last 3 cycles"
   illness.since_measure:
     hi: "{days} दिन पहले {illness_hi} की सूचना — उसके बाद वज़न नहीं हुआ"
-    en: "{illness_en} reported {days} days ago — not weighed since"
+    en: "{illness_en} reported {days} day(s) ago — not weighed since"
   illness.recent:
     hi: "{days} दिन पहले {illness_hi} की सूचना"
-    en: "{illness_en} reported {days} days ago"
+    en: "{illness_en} reported {days} day(s) ago"
   attendance.streak:
     hi: "{n} दिन से गरम भोजन पर नहीं {came_hi}"
     en: "Absent from hot-cooked meals for {n} days"

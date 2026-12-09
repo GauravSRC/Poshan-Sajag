@@ -35,7 +35,7 @@ describe("i18n dictionaries", () => {
   });
   it("fills placeholders and falls back to Hindi, then the key", () => {
     expect(translate("hi", "sync.pending", { n: 2 })).toBe("2 बदलाव भेजने बाकी");
-    expect(translate("en", "today.overdue", { n: 3 })).toBe("3 days late");
+    expect(translate("en", "today.overdue", { n: 3 })).toBe("3 day(s) late");
     expect(translate("en", "no.such.key")).toBe("no.such.key");
   });
 });
