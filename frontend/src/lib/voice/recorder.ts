@@ -113,15 +113,42 @@ export function recogniseOnDevice(timeoutMs = MAX_SECONDS * 1000): Promise<strin
   });
 }
 
-/** Speak with the browser (hi-IN voice when the device has one). */
-export function speakOnDevice(text: string, onEnd?: () => void): boolean {
-  if (!("speechSynthesis" in globalThis)) return false;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "hi-IN";
-  const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("hi"));
-  if (voice) u.voice = voice;
-  if (onEnd) { u.onend = () => onEnd(); u.onerror = () => onEnd(); }
+/** hi-IN for Devanagari text, en-IN for anything else. */
+export const textLang = (text: string): "hi-IN" | "en-IN" => (/[\u0900-\u097f]/.test(text) ? "hi-IN" : "en-IN");
+
+/** The device's voices; some browsers fill the list a moment after the first request. */
+export async function deviceVoices(waitMs = 1000): Promise<SpeechSynthesisVoice[]> {
+  if (!("speechSynthesis" in globalThis)) return [];
+  const now = speechSynthesis.getVoices();
+  if (now.length || !("addEventListener" in speechSynthesis)) return now;
+  await new Promise<void>((resolve) => {
+    const done = () => { clearTimeout(timer); resolve(); };
+    const timer = setTimeout(done, waitMs);
+    speechSynthesis.addEventListener("voiceschanged", done, { once: true });
+  });
+  return speechSynthesis.getVoices();
+}
+
+/** Speak sentences with the browser, one utterance each, in a voice of the text's own language. False when
+ * the device has voices but none for that language: such a voice would spell the text out letter by letter. */
+export function speakOnDevice(sentences: string[], voices: SpeechSynthesisVoice[], onEnd?: () => void): boolean {
+  if (!("speechSynthesis" in globalThis) || !sentences.length) return false;
+  const utterances: SpeechSynthesisUtterance[] = [];
+  for (const text of sentences) {
+    const lang = textLang(text);
+    const tag = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace("_", "-");
+    const voice = voices.find((v) => tag(v) === lang.toLowerCase()) ?? voices.find((v) => tag(v).startsWith(lang.slice(0, 2)));
+    if (!voice && voices.length) return false;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    if (voice) u.voice = voice;
+    utterances.push(u);
+  }
+  if (onEnd) {
+    utterances[utterances.length - 1]!.onend = () => onEnd();
+    for (const u of utterances) u.onerror = () => onEnd();
+  }
   speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+  for (const u of utterances) speechSynthesis.speak(u); // the browser queues them in order
   return true;
 }

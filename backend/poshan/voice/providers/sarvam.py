@@ -51,7 +51,9 @@ class SarvamTTS:
 
     def synthesize(self, text: str) -> bytes:
         s = get_settings()
-        body: dict[str, object] = {"text": text, "target_language_code": "hi-IN", "model": s.sarvam_tts_model}
+        # the language of the text itself: Devanagari is Hindi, anything else is Indian English
+        lang = "hi-IN" if any("\u0900" <= ch <= "\u097f" for ch in text) else "en-IN"
+        body: dict[str, object] = {"text": text, "target_language_code": lang, "model": s.sarvam_tts_model}
         if s.sarvam_tts_speaker:
             body["speaker"] = s.sarvam_tts_speaker
         try:

@@ -3,10 +3,11 @@ services:
   - type: web
     name: poshan-sajag-api
     runtime: python
-    # free spins down when idle; use "starter" to avoid a cold start on demo day
-    plan: free
+    # "free" spins down when idle; "starter" stays up
+    plan: starter
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
+    # the demo database is built here, so a restart is ready at once instead of seeding again
+    buildCommand: pip install -r requirements.txt && python -m poshan.core.seed --prebuild
     startCommand: uvicorn poshan.api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:

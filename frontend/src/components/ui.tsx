@@ -1,6 +1,7 @@
 // Design system: navy app bar, orange accent, cards, 44 px tap targets, tiers always icon + colour + word.
-import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { TierId } from "../lib/api/types";
+import { ApiError } from "../lib/api/client";
 import { useI18n } from "../lib/i18n/i18n";
 import { speak, stopSpeaking } from "../lib/voice/speak";
 
@@ -91,13 +92,42 @@ export function Spinner({ label }: { label?: string }) {
   );
 }
 
+const STARTING = "Server is starting, retrying… / सर्वर शुरू हो रहा है";
+const RETRY_MS = 5000;
+const RETRY_FOR_MS = 180_000;
+// kept outside the card: it is unmounted while a retry is in flight
+let outage = { since: 0, seen: 0 };
+
+/** The API cannot be reached, or says it is still starting (not the demo's "API offline" switch). */
+export function isWarmingUp(e: unknown): boolean {
+  if (navigator.onLine === false) return false;
+  if (e instanceof ApiError) return e.status === 502 || (e.status === 503 && /starting/i.test(e.message));
+  return e instanceof TypeError && /fetch|network|load failed/i.test(e.message);
+}
+
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { t } = useI18n();
   const msg = error instanceof Error ? error.message : String(error);
+  const [gaveUp, setGaveUp] = useState(false);
+  const warming = !!onRetry && !gaveUp && isWarmingUp(error);
+  const retry = useRef(onRetry);
+  useEffect(() => { retry.current = onRetry; });
+  useEffect(() => {
+    if (!warming) return;
+    const now = Date.now();
+    if (now - outage.seen > 60_000) outage = { since: now, seen: now }; // a new outage
+    outage.seen = now;
+    const timer = setTimeout(() => {
+      outage.seen = Date.now();
+      if (outage.seen - outage.since >= RETRY_FOR_MS) setGaveUp(true);
+      else retry.current?.();
+    }, RETRY_MS);
+    return () => clearTimeout(timer);
+  }, [warming, error]);
   return (
     <Card className="border-l-4 border-tier-red" role="alert">
-      <p className="font-semibold">{t("common.error")}</p>
-      <p className="text-sm text-slate-600">{msg}</p>
+      <p className="font-semibold">{warming ? STARTING : t("common.error")}</p>
+      {!warming && <p className="text-sm text-slate-600">{msg}</p>}
       {onRetry && <Button variant="outline" className="mt-2" onClick={onRetry}>{t("common.retry")}</Button>}
     </Card>
   );
@@ -121,14 +151,16 @@ export function KillBanner({ on }: { on: boolean }) {
 export function SpeakButton({ text, label, className = "" }: { text: string; label?: string; className?: string }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
+  const playing = useRef(false); // a second tap stops the reading
   return (
     <button type="button" aria-label={label ?? t("common.speak")} title={label ?? t("common.speak")}
       className={`tap inline-flex items-center justify-center rounded-full text-navy hover:bg-slate-100 ${busy ? "animate-pulse" : ""} ${className}`}
       onClick={async (e) => {
         e.stopPropagation(); e.preventDefault();
-        if (busy) { stopSpeaking(); setBusy(false); return; }
+        if (busy || playing.current) { stopSpeaking(); setBusy(false); return; }
         setBusy(true);
-        try { await speak(text); } finally { setBusy(false); }
+        playing.current = true;
+        try { await speak(text, () => { playing.current = false; }); } finally { setBusy(false); }
       }}>
       <Icon name="speaker" className="h-6 w-6" />
     </button>

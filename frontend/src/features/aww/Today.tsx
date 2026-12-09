@@ -1,5 +1,6 @@
 // "आज की सूची": up to capacity children, ranked; tier badge (icon + colour + word), one reason, one action, due date.
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button, Card, ErrorBox, KillBanner, Spinner, TierBadge, fmtDate } from "../../components/ui";
 import { api } from "../../lib/api/client";
@@ -7,7 +8,7 @@ import type { TodayItem, TodayList } from "../../lib/api/types";
 import { useI18n } from "../../lib/i18n/i18n";
 import { cachedFetch } from "../../lib/offline/sync";
 import { useSession } from "../../lib/session";
-import { speak } from "../../lib/voice/speak";
+import { speak, stopSpeaking } from "../../lib/voice/speak";
 
 export function useToday(awc: string | null | undefined) {
   return useQuery({
@@ -17,9 +18,15 @@ export function useToday(awc: string | null | undefined) {
   });
 }
 
-export function listScript(list: TodayList): string {
-  const intro = `आज की सूची में ${list.items.length} बच्चे हैं।`;
-  return [intro, ...list.items.map((i) => `${i.rank}. ${i.child.name_hi} — ${i.tier.tier_hi}। ${i.action?.text_hi ?? i.reason?.hi ?? ""}`)].join(" ");
+/** What "listen" reads, in the language of the screen: one line (one spoken piece) per child. */
+export function listScript(list: TodayList, lang: "hi" | "en" = "hi"): string {
+  const n = list.items.length;
+  if (lang === "en") {
+    return [`Children on today's list: ${n}.`,
+      ...list.items.map((i) => `${i.rank}. ${i.child.name_en}, ${i.tier.tier_en}. ${i.action?.text_en ?? i.reason?.en ?? ""}`)].join("\n");
+  }
+  return [`आज की सूची में ${n} बच्चे हैं।`,
+    ...list.items.map((i) => `${i.rank}. ${i.child.name_hi} — ${i.tier.tier_hi}। ${i.action?.text_hi ?? i.reason?.hi ?? ""}`)].join("\n");
 }
 
 /** "2026-12-08" -> "8 Dec 2026" */
@@ -35,8 +42,10 @@ function DueChip({ item }: { item: TodayItem }) {
 }
 
 export function Today() {
-  const { t, pick } = useI18n();
+  const { t, pick, lang } = useI18n();
   const s = useSession();
+  const reading = useRef(false); // a second tap stops the reading
+  useEffect(() => () => { if (reading.current) stopSpeaking(); }, []);
   const q = useToday(s?.user.awc);
   if (q.isLoading) return <Spinner />;
   if (q.isError) return <ErrorBox error={q.error} onRetry={() => void q.refetch()} />;
@@ -53,7 +62,11 @@ export function Today() {
           </p>
           {offline && <p className="text-xs font-semibold text-amber-800">{t("today.offline_copy")}</p>}
         </div>
-        <Button variant="accent" icon="speaker" onClick={() => void speak(listScript(list))} data-testid="listen">{t("today.listen")}</Button>
+        <Button variant="accent" icon="speaker" onClick={() => {
+          if (reading.current) { stopSpeaking(); return; }
+          reading.current = true;
+          void speak(listScript(list, lang), () => { reading.current = false; });
+        }} data-testid="listen">{t("today.listen")}</Button>
       </div>
       {list.items.length === 0 && <Card>{t("today.empty")}</Card>}
       <ol className="space-y-2">

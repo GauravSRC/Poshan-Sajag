@@ -11,6 +11,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import sys
 import time
 from datetime import date, datetime, timedelta
 from datetime import time as dtime
@@ -27,7 +28,7 @@ from poshan.core.audit import audit
 from poshan.core.childrec import child_data
 from poshan.core.clock import get_clock
 from poshan.core.config import get_settings
-from poshan.core.db import Base, get_engine, session_factory
+from poshan.core.db import Base, get_engine, reset_engine, session_factory
 from poshan.core.logging import get_logger, log_event
 from poshan.core.models import AWC, Child, LinkReview, MeasurementRow, Meta, User
 from poshan.integrity import service as integrity
@@ -84,7 +85,8 @@ def pin_hash(user_id: str, pin: str) -> str:
 
 
 def wanted_meta() -> dict[str, str]:
-    return {"seed_hash": bundle_hash(), "key_fp": key_fingerprint(), "schema": SCHEMA_VERSION}
+    return {"seed_hash": bundle_hash(), "key_fp": key_fingerprint(), "schema": SCHEMA_VERSION,
+            "model_version": get_model().version, "demo_today": get_settings().demo_today.isoformat()}
 
 
 def is_current(db: Session) -> bool:
@@ -226,12 +228,31 @@ def seeded_at(db: Session) -> str | None:
     return m.value if m else None
 
 
-def main() -> None:
+def prebuild() -> bool:
+    """Build step on the host: write the demo SQLite file into the deployed directory, so that a restart finds
+    it current and is ready at once. A hosted database is left alone: a build must never drop its tables."""
+    if not get_settings().is_sqlite:
+        log.info("prebuild: DATABASE_URL is not SQLite, nothing to build")
+        return False
+    ensure_seeded(force=True)
+    with get_engine().connect() as conn:  # fold the write-ahead log back into the one file
+        conn.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
+    reset_engine()
+    return True
+
+
+def main(argv: list[str] | None = None) -> None:
     from poshan.core.logging import configure_logging
 
     configure_logging()
+    if "--prebuild" in (sys.argv[1:] if argv is None else argv):
+        print("prebuilt" if prebuild() else "skipped")
+        return
     print("re-seeded" if ensure_seeded(force=True) else "already current")
 
 
 if __name__ == "__main__":
+    from poshan.core.lean import import_lightgbm
+
+    import_lightgbm()  # same import order as the server (see api/main.py)
     main()
